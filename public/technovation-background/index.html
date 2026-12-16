@@ -37,7 +37,7 @@
   .nav ul{display:flex;gap:34px;list-style:none;margin:0 0 0 6vw;padding:0}
   .nav a{
     color:#cfd6e6;text-decoration:none;font-size:14px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.85);
-    letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid transparent;
+    letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid transparent;pointer-events:auto;
   }
   .nav a.active{color:#fff;border-bottom-color:var(--ember)}
   .cta{
@@ -121,6 +121,7 @@
   }
   #boot.done{opacity:0;pointer-events:none}
   #boot b{display:block;color:var(--ember);font-size:20px;margin-bottom:14px;text-align:center;letter-spacing:.3em}
+  @media(max-width:980px){.nav{padding:18px 24px}.nav ul{gap:16px;margin-left:0}.nav a{font-size:12px}}
   @media(max-width:760px){
     .nav{padding:18px 20px}
     .nav ul{display:none}
@@ -144,13 +145,14 @@
   <nav class="nav">
     <div class="brand">TECHNOVATION</div>
     <ul>
-      <li><a href="#" class="active">Home</a></li>
-      <li><a href="#">Events</a></li>
-      <li><a href="#">Timeline</a></li>
-      <li><a href="#">Register</a></li>
-      <li><a href="#">Contact</a></li>
+      <li><a href="/" target="_top" class="active">Home</a></li>
+      <li><a href="/events" target="_top">Events</a></li>
+      <li><a href="/hackathon" target="_top">Hackathon</a></li>
+      <li><a href="/schedule" target="_top">Schedule</a></li>
+      <li><a href="/sponsors" target="_top">Sponsors</a></li>
+      <li><a href="/about" target="_top">About</a></li>
     </ul>
-    <button class="cta" data-parent-action="begin">Join Now ↗</button>
+    <a class="cta" href="/register" target="_top">Join Now ↗</a>
   </nav>
 
   <section class="hero">
