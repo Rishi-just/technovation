@@ -18,6 +18,7 @@ import {
   saveRegistration,
   signInWithGoogle,
   signOutUser,
+  syncRegistrationToSheet,
   type SelectedEventRecord,
 } from "../../lib/firebase";
 
@@ -264,7 +265,7 @@ export default function RegistrationWizard({
 
     setSaveState("saving");
     try {
-      await saveRegistration(activeUser, {
+      const payload = {
         ...details,
         chosenEvents: chosen,
         selectedEvents: selectedEventRecords,
@@ -272,8 +273,10 @@ export default function RegistrationWizard({
         hackathonTrackCoordinator: trackCoordinator,
         teamName,
         termsAccepted: terms,
-        status: "submitted",
-      });
+        status: "submitted" as const,
+      };
+      await saveRegistration(activeUser, payload);
+      await syncRegistrationToSheet(activeUser, payload).catch(() => {});
       setSaveState("saved");
     } catch (err) {
       setSaveState("error");

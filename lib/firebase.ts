@@ -254,3 +254,32 @@ export async function loadRegistration(
   if (!snap.exists()) return null;
   return snap.data() as Partial<RegistrationDocument>;
 }
+
+/**
+ * Mirrors saved registration data to the Google Apps Script spreadsheet webhook.
+ */
+export async function syncRegistrationToSheet(
+  user: User,
+  payload: RegistrationPayload
+): Promise<void> {
+  const webhookUrl = process.env.NEXT_PUBLIC_SHEETS_WEBHOOK_URL;
+  if (!webhookUrl) return;
+
+  await fetch(webhookUrl, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      uid: user.uid,
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+      college: payload.college,
+      year: payload.year,
+      events: payload.selectedEvents.map((ev) => ev.title),
+      hackathonTrack: payload.hackathonTrack,
+      teamName: payload.teamName,
+      status: payload.status ?? "submitted",
+    }),
+  });
+}
