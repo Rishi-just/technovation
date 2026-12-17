@@ -13,9 +13,12 @@ import {
 import {
   auth,
   loadRegistration,
+  saveEventSelectionBlock,
+  saveParticipantDetailsBlock,
   saveRegistration,
   signInWithGoogle,
   signOutUser,
+  type SelectedEventRecord,
 } from "../../lib/firebase";
 
 type FormDetails = {
@@ -32,6 +35,10 @@ const emptyDetails: FormDetails = {
   college: "",
   year: "",
 };
+
+function sanitizePhone(value: string): string {
+  return value.replace(/\D/g, "").slice(0, 10);
+}
 
 export default function RegistrationWizard({
   initialEvent,
@@ -77,25 +84,54 @@ export default function RegistrationWizard({
       try {
         const saved = await loadRegistration(nextUser.uid);
         if (saved) {
+          const savedDetails = saved.participantDetails;
+          const savedSelection = saved.eventSelection;
+
           setDetails((current) => ({
-            name: saved.name || current.name || nextUser.displayName || "",
-            email: saved.email || current.email || nextUser.email || "",
-            phone: saved.phone || current.phone,
-            college: saved.college || current.college,
-            year: saved.year || current.year,
+            name:
+              savedDetails?.name ||
+              saved.name ||
+              current.name ||
+              nextUser.displayName ||
+              "",
+            email:
+              savedDetails?.email ||
+              saved.email ||
+              current.email ||
+              nextUser.email ||
+              "",
+            phone: sanitizePhone(
+              savedDetails?.phone || saved.phone || current.phone
+            ),
+            college: savedDetails?.college || saved.college || current.college,
+            year: savedDetails?.year || saved.year || current.year,
           }));
-          if (saved.chosenEvents?.length && !initial) {
-            setChosen(saved.chosenEvents);
+
+          const savedChosen =
+            savedSelection?.chosenEvents ?? saved.chosenEvents;
+          if (savedChosen?.length && !initial) {
+            setChosen(savedChosen);
           }
-          if (saved.hackathonTrack) {
-            setTrack(saved.hackathonTrack);
+
+          const savedTrack =
+            savedSelection?.hackathonTrack ?? saved.hackathonTrack;
+          if (savedTrack) {
+            setTrack(savedTrack);
           }
-          if (saved.teamName) {
-            setTeamName(saved.teamName);
+
+          const savedTeam = savedSelection?.teamName ?? saved.teamName;
+          if (savedTeam) {
+            setTeamName(savedTeam);
+          }
+
+          const savedTerms =
+            savedSelection?.termsAccepted ?? saved.termsAccepted;
+          if (typeof savedTerms === "boolean") {
+            setTerms(savedTerms);
           }
         }
       } catch {
-        // Ignore initial load errors (e.g. offline or rules not deployed yet).
+        // Ignore initial load errors (e.g. offline or rules not published yet).
       }
     });
     return () => unsub();
@@ -134,42 +170,79 @@ export default function RegistrationWizard({
   const selectedItems = chosen
     .map((slug) => events.find((event) => eventSlug(event.title) === slug))
     .filter((event): event is (typeof events)[number] => Boolean(event));
+
+  const selectedEventRecords: SelectedEventRecord[] = selectedItems.map(
+    (event) => ({
+      slug: eventSlug(event.title),
+      title: event.title,
+      category: event.category,
+      school: event.school,
+      club: event.club,
+      feeIndividual: event.feeIndividual ?? "",
+      feeTeam: event.feeTeam ?? "",
+    })
+  );
+
   const hackathonChosen = chosen.includes(eventSlug("Grand Hackathon"));
   const trackChoiceNeeded = hackathonChosen && !track;
+  const trackCoordinator =
+    hackathonTracks.find((item) => item.name === track)?.coordinator ?? "";
 
   const updateDetail = (field: keyof FormDetails, value: string) => {
-    setDetails((current) => ({ ...current, [field]: value }));
+    const nextValue = field === "phone" ? sanitizePhone(value) : value;
+    setDetails((current) => ({ ...current, [field]: nextValue }));
     setErrors((current) => ({ ...current, [field]: "" }));
   };
+
   const validateDetails = () => {
     const next: Record<string, string> = {};
     if (!details.name.trim()) next.name = "Enter your full name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email))
       next.email = "Enter a valid email address.";
-    if (!/^[+\d][\d\s()-]{7,}$/.test(details.phone))
-      next.phone = "Enter a valid phone number.";
+    if (!/^\d{10}$/.test(details.phone))
+      next.phone = "Enter a valid 10-digit phone number.";
     if (!details.college.trim()) next.college = "Enter your college name.";
     if (!details.year.trim()) next.year = "Enter your year and branch.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
+
   const toggleEvent = (slug: string) =>
     setChosen((current) =>
       current.includes(slug)
         ? current.filter((value) => value !== slug)
         : [...current, slug]
     );
+
   const advanceEvents = () => {
     const next: Record<string, string> = {};
     if (!chosen.length) next.events = "Choose at least one event.";
     if (trackChoiceNeeded) next.track = "Choose one hackathon track.";
     if (!terms) next.terms = "Accept the terms to continue.";
     setErrors(next);
-    if (!Object.keys(next).length) setStep(3);
+    if (!Object.keys(next).length) {
+      if (user) {
+        saveEventSelectionBlock(user, {
+          chosenEvents: chosen,
+          selectedEvents: selectedEventRecords,
+          hackathonTrack: track,
+          hackathonTrackCoordinator: trackCoordinator,
+          teamName,
+          termsAccepted: terms,
+        }).catch(() => {});
+      }
+      setStep(3);
+    }
   };
+
   const submitDetails = (event: FormEvent) => {
     event.preventDefault();
-    if (validateDetails()) setStep(2);
+    if (validateDetails()) {
+      if (user) {
+        saveParticipantDetailsBlock(user, details).catch(() => {});
+      }
+      setStep(2);
+    }
   };
 
   const handleSaveToFirestore = async () => {
@@ -191,11 +264,15 @@ export default function RegistrationWizard({
 
     setSaveState("saving");
     try {
-      await saveRegistration(activeUser.uid, {
+      await saveRegistration(activeUser, {
         ...details,
         chosenEvents: chosen,
+        selectedEvents: selectedEventRecords,
         hackathonTrack: track,
+        hackathonTrackCoordinator: trackCoordinator,
         teamName,
+        termsAccepted: terms,
+        status: "submitted",
       });
       setSaveState("saved");
     } catch (err) {
@@ -285,7 +362,7 @@ export default function RegistrationWizard({
               [
                 ["name", "Full name", "text"],
                 ["email", "Email", "email"],
-                ["phone", "Phone", "tel"],
+                ["phone", "Phone (10 digits)", "tel"],
                 ["college", "College", "text"],
                 ["year", "Year / branch", "text"],
               ] as const
@@ -294,6 +371,12 @@ export default function RegistrationWizard({
                 <span>{label}</span>
                 <input
                   type={type}
+                  inputMode={field === "phone" ? "numeric" : undefined}
+                  maxLength={field === "phone" ? 10 : undefined}
+                  pattern={field === "phone" ? "[0-9]{10}" : undefined}
+                  placeholder={
+                    field === "phone" ? "10-digit mobile number" : undefined
+                  }
                   autoComplete={
                     field === "name"
                       ? "name"
@@ -436,7 +519,9 @@ export default function RegistrationWizard({
             <div>
               <span>PARTICIPANT</span>
               <b>{details.name}</b>
-              <small>{details.email}</small>
+              <small>
+                {details.email} · {details.phone}
+              </small>
             </div>
             <div>
               <span>COLLEGE</span>
@@ -453,12 +538,14 @@ export default function RegistrationWizard({
                 {selectedItems.map((event) => event.title).join(" · ")}
               </small>
             </div>
-            {track && (
+            {(track || teamName) && (
               <div>
-                <span>HACKATHON TRACK</span>
-                <b>{track}</b>
+                <span>{track ? "HACKATHON TRACK" : "TEAM NAME"}</span>
+                <b>{track || teamName}</b>
                 <small>
-                  {hackathonTracks.find((item) => item.name === track)?.coordinator}
+                  {track
+                    ? `${trackCoordinator}${teamName ? ` · Team: ${teamName}` : ""}`
+                    : "Team registration"}
                 </small>
               </div>
             )}
@@ -468,8 +555,8 @@ export default function RegistrationWizard({
             <div className="wf-payment-unavailable">
               <span>REGISTRATION SAVED · FIRESTORE SYNCED</span>
               <p>
-                Saved under {user?.email}. You can return anytime and update
-                your event selections.
+                Saved under {user?.email}. All 3 blocks and {selectedItems.length}{" "}
+                event record(s) are stored in Firestore.
               </p>
             </div>
           ) : (
