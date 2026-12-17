@@ -218,6 +218,9 @@ export default function Home() {
     };
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) < 8) return;
+      // The embedded Sun scene relays its own wheel gesture. Don't process a
+      // chained copy of that same gesture in the parent document as well.
+      if (homeFrame.current && event.composedPath().includes(homeFrame.current)) return;
       event.preventDefault();
       advanceOneStop(event.deltaY);
     };

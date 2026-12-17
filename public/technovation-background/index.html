@@ -919,8 +919,9 @@ animate();
 
 /* Let the host page own scroll navigation while this scene runs in an iframe. */
 window.addEventListener('wheel', e => {
+  e.preventDefault();
   window.parent.postMessage({ type: 'technovation-scroll', deltaY: e.deltaY }, window.location.origin);
-}, { passive: true });
+}, { passive: false });
 let touchY = 0;
 window.addEventListener('touchstart', e => { touchY = e.touches[0]?.clientY ?? 0; }, { passive: true });
 window.addEventListener('touchend', e => {
