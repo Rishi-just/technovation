@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { FormEvent, useMemo, useState } from "react";
 import {
   eventCategories,
   eventSlug,
@@ -10,17 +9,6 @@ import {
   EventCategory,
   hackathonTracks,
 } from "../../lib/events";
-import {
-  auth,
-  loadRegistration,
-  saveEventSelectionBlock,
-  saveParticipantDetailsBlock,
-  saveRegistration,
-  signInWithGoogle,
-  signOutUser,
-  syncRegistrationToSheet,
-  type SelectedEventRecord,
-} from "../../lib/firebase";
 
 type FormDetails = {
   name: string;
@@ -37,6 +25,16 @@ const emptyDetails: FormDetails = {
   year: "",
 };
 
+type SelectedEventRecord = {
+  slug: string;
+  title: string;
+  category: string;
+  school: string;
+  club: string;
+  feeIndividual: string;
+  feeTeam: string;
+};
+
 function sanitizePhone(value: string): string {
   return value.replace(/\D/g, "").slice(0, 10);
 }
@@ -51,12 +49,6 @@ export default function RegistrationWizard({
     [initialEvent]
   );
 
-  const [user, setUser] = useState<User | null>(null);
-  const [authBusy, setAuthBusy] = useState(false);
-  const [authError, setAuthError] = useState("");
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [saveError, setSaveError] = useState("");
-
   const [step, setStep] = useState(1);
   const [details, setDetails] = useState<FormDetails>(emptyDetails);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,98 +62,10 @@ export default function RegistrationWizard({
   const [teamName, setTeamName] = useState("");
   const [terms, setTerms] = useState(false);
   const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      if (!nextUser) return;
-
-      setDetails((current) => ({
-        ...current,
-        name: current.name || nextUser.displayName || "",
-        email: current.email || nextUser.email || "",
-      }));
-
-      try {
-        const saved = await loadRegistration(nextUser.uid);
-        if (saved) {
-          const savedDetails = saved.participantDetails;
-          const savedSelection = saved.eventSelection;
-
-          setDetails((current) => ({
-            name:
-              savedDetails?.name ||
-              saved.name ||
-              current.name ||
-              nextUser.displayName ||
-              "",
-            email:
-              savedDetails?.email ||
-              saved.email ||
-              current.email ||
-              nextUser.email ||
-              "",
-            phone: sanitizePhone(
-              savedDetails?.phone || saved.phone || current.phone
-            ),
-            college: savedDetails?.college || saved.college || current.college,
-            year: savedDetails?.year || saved.year || current.year,
-          }));
-
-          const savedChosen =
-            savedSelection?.chosenEvents ?? saved.chosenEvents;
-          if (savedChosen?.length && !initial) {
-            setChosen(savedChosen);
-          }
-
-          const savedTrack =
-            savedSelection?.hackathonTrack ?? saved.hackathonTrack;
-          if (savedTrack) {
-            setTrack(savedTrack);
-          }
-
-          const savedTeam = savedSelection?.teamName ?? saved.teamName;
-          if (savedTeam) {
-            setTeamName(savedTeam);
-          }
-
-          const savedTerms =
-            savedSelection?.termsAccepted ?? saved.termsAccepted;
-          if (typeof savedTerms === "boolean") {
-            setTerms(savedTerms);
-          }
-        }
-      } catch {
-        // Ignore initial load errors (e.g. offline or rules not published yet).
-      }
-    });
-    return () => unsub();
-  }, [initial]);
-
-  const handleGoogleSignIn = async () => {
-    setAuthBusy(true);
-    setAuthError("");
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Google sign-in failed."
-      );
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    setAuthBusy(true);
-    setAuthError("");
-    try {
-      await signOutUser();
-      setSaveState("idle");
-    } finally {
-      setAuthBusy(false);
-    }
-  };
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "error">(
+    "idle"
+  );
+  const [saveError, setSaveError] = useState("");
 
   const filteredEvents = events.filter(
     (event) =>
@@ -222,16 +126,6 @@ export default function RegistrationWizard({
     if (!terms) next.terms = "Accept the terms to continue.";
     setErrors(next);
     if (!Object.keys(next).length) {
-      if (user) {
-        saveEventSelectionBlock(user, {
-          chosenEvents: chosen,
-          selectedEvents: selectedEventRecords,
-          hackathonTrack: track,
-          hackathonTrackCoordinator: trackCoordinator,
-          teamName,
-          termsAccepted: terms,
-        }).catch(() => {});
-      }
       setStep(3);
     }
   };
@@ -239,31 +133,13 @@ export default function RegistrationWizard({
   const submitDetails = (event: FormEvent) => {
     event.preventDefault();
     if (validateDetails()) {
-      if (user) {
-        saveParticipantDetailsBlock(user, details).catch(() => {});
-      }
       setStep(2);
     }
   };
 
-  const handleSaveToFirestore = async () => {
+  const handleSaveRegistration = async () => {
     setSaveError("");
-    let activeUser = user;
-    if (!activeUser) {
-      setAuthBusy(true);
-      try {
-        activeUser = await signInWithGoogle();
-      } catch (err) {
-        setAuthError(
-          err instanceof Error ? err.message : "Google sign-in is required to save."
-        );
-        setAuthBusy(false);
-        return;
-      }
-      setAuthBusy(false);
-    }
-
-    setSaveState("saving");
+    setSaveState("idle");
     try {
       const payload = {
         ...details,
@@ -273,77 +149,24 @@ export default function RegistrationWizard({
         hackathonTrackCoordinator: trackCoordinator,
         teamName,
         termsAccepted: terms,
-        status: "submitted" as const,
+        status: "submitted",
       };
-      await saveRegistration(activeUser, payload);
-      await syncRegistrationToSheet(activeUser, payload).catch(() => {});
-      setSaveState("saved");
-    } catch (err) {
-      setSaveState("error");
-      setSaveError(
-        err instanceof Error
-          ? err.message
-          : "Could not save registration to Firestore."
+      const stored = localStorage.getItem("technovation_registrations");
+      const records = stored ? JSON.parse(stored) : [];
+      records.push(payload);
+      localStorage.setItem(
+        "technovation_registrations",
+        JSON.stringify(records)
       );
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+      setSaveError("Could not save registration locally.");
     }
   };
 
   return (
     <div className="wf-registration-card">
-      <div
-        style={{
-          padding: "16px clamp(22px, 5vw, 46px)",
-          borderBottom: "1px solid var(--line)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "12px",
-          flexWrap: "wrap",
-          background: "rgba(255,255,255,0.015)",
-        }}
-      >
-        <div style={{ display: "grid", gap: "4px" }}>
-          <span
-            style={{
-              color: "#e9b986",
-              font: "9px 'DM Mono'",
-              letterSpacing: ".14em",
-            }}
-          >
-            {user ? "GOOGLE ACCOUNT CONNECTED" : "GOOGLE AUTHENTICATION"}
-          </span>
-          <span style={{ color: "#cbd4e2", fontSize: "12px" }}>
-            {user
-              ? `${user.displayName || "Participant"} (${user.email})`
-              : "Sign in with Google to auto-fill and save your registration."}
-          </span>
-          {authError && (
-            <small className="wf-form-error" role="alert">
-              {authError}
-            </small>
-          )}
-        </div>
-        {user ? (
-          <button
-            type="button"
-            className="wf-secondary-button"
-            onClick={handleSignOut}
-            disabled={authBusy}
-          >
-            Sign out
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="wf-outline-button"
-            onClick={handleGoogleSignIn}
-            disabled={authBusy}
-          >
-            {authBusy ? "Connecting..." : "Continue with Google"} <span>↗</span>
-          </button>
-        )}
-      </div>
-
       <div className="wf-steps" aria-label="Registration progress">
         {["Details", "Events", "Confirm"].map((label, index) => (
           <div
@@ -384,10 +207,10 @@ export default function RegistrationWizard({
                     field === "name"
                       ? "name"
                       : field === "email"
-                      ? "email"
-                      : field === "phone"
-                      ? "tel"
-                      : "off"
+                        ? "email"
+                        : field === "phone"
+                          ? "tel"
+                          : "off"
                   }
                   value={details[field]}
                   onChange={(e) => updateDetail(field, e.target.value)}
@@ -515,8 +338,8 @@ export default function RegistrationWizard({
           <h2>Review &amp; save registration</h2>
           <p className="wf-payment-note">
             {saveState === "saved"
-              ? "Your registration has been saved to your Google account in Firestore."
-              : "Save your registration details to Firestore using your Google account."}
+              ? "Your registration has been saved locally."
+              : "Save your registration details locally."}
           </p>
           <div className="wf-review-grid">
             <div>
@@ -556,19 +379,16 @@ export default function RegistrationWizard({
 
           {saveState === "saved" ? (
             <div className="wf-payment-unavailable">
-              <span>REGISTRATION SAVED · FIRESTORE SYNCED</span>
+              <span>REGISTRATION SAVED · STORED LOCALLY</span>
               <p>
-                Saved under {user?.email}. All 3 blocks and {selectedItems.length}{" "}
-                event record(s) are stored in Firestore.
+                Your registration details have been saved to browser localStorage.
               </p>
             </div>
           ) : (
             <div className="wf-payment-unavailable">
               <span>READY TO SUBMIT</span>
               <p>
-                {user
-                  ? `Signed in as ${user.email}. Click below to save your registration to Firestore.`
-                  : "Clicking save will prompt you to sign in with Google and store your registration."}
+                Click below to save your registration details locally.
               </p>
             </div>
           )}
@@ -589,16 +409,10 @@ export default function RegistrationWizard({
             <button
               type="button"
               className="wf-primary-button"
-              onClick={handleSaveToFirestore}
-              disabled={saveState === "saving" || authBusy}
+              onClick={handleSaveRegistration}
+              disabled={saveState === "idle" ? false : saveState === "saved"}
             >
-              {saveState === "saving"
-                ? "Saving..."
-                : saveState === "saved"
-                ? "Update registration"
-                : user
-                ? "Save registration"
-                : "Sign in with Google & Save"}{" "}
+              {saveState === "idle" ? "Save registration" : "Update registration"}
               <span>↗</span>
             </button>
             <Link className="wf-text-button" href="/events">
