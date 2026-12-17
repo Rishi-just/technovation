@@ -103,7 +103,7 @@ function WarpStreaks({ active }: { active: boolean }) {
   return <group visible={active}>{streaks}</group>;
 }
 
-function SolarScene({ selected, onSelect, journey, warp }: { selected: string; onSelect: (id: string) => void; journey: number; warp: boolean }) {
+function SolarScene({ selected, onSelect, warp }: { selected: string; onSelect: (id: string) => void; warp: boolean }) {
   const { camera } = useThree();
   const target = planetPosition(journeyPlanets.find(p => p.id === selected)!);
   const destination = useMemo(() => new THREE.Vector3(), []);
@@ -117,8 +117,8 @@ function SolarScene({ selected, onSelect, journey, warp }: { selected: string; o
       <ambientLight intensity={.65} />
       <pointLight position={[0, 2, 3]} intensity={70} color="#b9d9ff" distance={35} />
       <pointLight position={[-7, -4, -8]} intensity={30} color="#6042ff" distance={30} />
-      <Stars radius={100} depth={55} count={2800} factor={4} saturation={.15} fade speed={.35} />
-      <Sparkles count={45} scale={22} size={1.5} speed={.18} opacity={.5} color="#9fcaff" />
+      <Stars radius={100} depth={55} count={1600} factor={3} saturation={.12} fade speed={.2} />
+      <Sparkles count={24} scale={22} size={1.2} speed={.12} opacity={.4} color="#9fcaff" />
       <WarpStreaks active={warp} />
       <Sun onSelect={() => onSelect("sun")} />
       {planets.map(p => <Planet key={p.id} data={p} selected={selected === p.id} onSelect={() => onSelect(p.id)} />)}
@@ -170,24 +170,31 @@ function Landscape({ planet }: { planet: PlanetData }) {
 export default function Home() {
   const [selected, setSelected] = useState("sun");
   const [detail, setDetail] = useState<PlanetData | null>(null);
-  const [warp, setWarp] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [muted, setMuted] = useState(true);
-  const [journey, setJourney] = useState(0);
+  const [transition, setTransition] = useState<{ destination: string; id: number } | null>(null);
   const activeStop = useRef(0);
+  const programmaticTarget = useRef<number | null>(null);
   const homeFrame = useRef<HTMLIFrameElement>(null);
   const neptuneFrame = useRef<HTMLIFrameElement>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const transitionTimer = useRef<number | undefined>(undefined);
-  const selectedPlanet = journeyPlanets.find(p => p.id === selected)!;
-  const goToPlanet = (id: string, scroll = true) => {
-    setSelected(id); setDetail(null); setWarp(true);
+  const scrollSettleTimer = useRef<number | undefined>(undefined);
+  const transitionId = useRef(0);
+  const progressBar = useRef<HTMLSpanElement>(null);
+  const beginTravel = (id: string) => {
+    if (selectedRef.current === id) return;
+    selectedRef.current = id;
+    setSelected(id);
+    setTransition({ destination: id, id: ++transitionId.current });
     window.clearTimeout(transitionTimer.current);
-    transitionTimer.current = window.setTimeout(() => setWarp(false), 1000);
+    transitionTimer.current = window.setTimeout(() => setTransition(null), 1000);
+  };
+  const goToPlanet = (id: string, scroll = true) => {
+    setDetail(null);
+    beginTravel(id);
     if (scroll) {
       const index = journeyPlanets.findIndex(p => p.id === id);
+      programmaticTarget.current = index;
       window.scrollTo({ top: index * window.innerHeight, behavior: "smooth" });
     }
   };
@@ -204,41 +211,48 @@ export default function Home() {
       if (fromHome && event.data?.type === "technovation-begin") goToPlanet("mercury");
     };
     const onScroll = () => {
-      const index = Math.max(0, Math.min(journeyPlanets.length - 1, Math.round(window.scrollY / window.innerHeight)));
-      if (index !== activeStop.current) {
-        activeStop.current = index;
-        setWarp(true);
-        window.clearTimeout(transitionTimer.current);
-        transitionTimer.current = window.setTimeout(() => setWarp(false), 1000);
-      }
-      setProgress((index + 1) / journeyPlanets.length * 100);
-      setJourney(index / (journeyPlanets.length - 1));
-      const next = journeyPlanets[index].id;
-      setSelected(current => current === next ? current : next);
+      const progressValue = Math.max(0, Math.min(100, (window.scrollY / (window.innerHeight * (journeyPlanets.length - 1))) * 100));
+      if (progressBar.current) progressBar.current.style.width = `${progressValue}%`;
+      window.clearTimeout(scrollSettleTimer.current);
+      scrollSettleTimer.current = window.setTimeout(() => {
+        const settledIndex = Math.max(0, Math.min(journeyPlanets.length - 1, Math.round(window.scrollY / window.innerHeight)));
+        const target = programmaticTarget.current;
+        if (target !== null && Math.abs(window.scrollY - target * window.innerHeight) < window.innerHeight * .6) {
+          activeStop.current = target;
+          programmaticTarget.current = null;
+          return;
+        }
+        programmaticTarget.current = null;
+        if (settledIndex === activeStop.current) return;
+        activeStop.current = settledIndex;
+        beginTravel(journeyPlanets[settledIndex].id);
+      }, 160);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("message", onHomeMessage);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("message", onHomeMessage);
+      window.clearTimeout(scrollSettleTimer.current);
+      window.clearTimeout(transitionTimer.current);
     };
   }, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setDetail(null); setMenuOpen(false); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDetail(null); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
     <main className={`site-shell ${selected === "sun" ? "sun-active" : ""}`}>
       <div className="grain" />
-      <div className="journey-progress"><span style={{ width: `${progress}%` }} /></div>
+      <div className="journey-progress"><span ref={progressBar} /></div>
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
-      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[.85, 1.25]}><SolarScene selected={selected} journey={journey} warp={warp} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
+      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[.65, 1]}><SolarScene selected={selected} warp={Boolean(transition)} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
       <div className={`journey-vignette ${selected === "neptune" ? "neptune-active" : ""}`} />
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
-          <iframe ref={homeFrame} title="TECHNOVATION solar system homepage" src="/technovation-background/index.html" />
+          {selected === "sun" && <iframe ref={homeFrame} title="TECHNOVATION solar system homepage" src="/technovation-background/index.html" />}
         </section>
         {planets.map((planet, planetIndex) => {
           const index = planetIndex + 1;
@@ -249,7 +263,7 @@ export default function Home() {
         })}
       </div>
 
-      {warp && <div className="warp-overlay"><div className="warp-caption">ENTERING {selectedPlanet.name}</div></div>}
+      {transition && <div className="warp-overlay" key={transition.id} aria-hidden="true"><video className="warp-video" src="/planet-travel.mp4" autoPlay muted playsInline preload="auto" /><div className="warp-caption">ENTERING {journeyPlanets.find(planet => planet.id === transition.destination)?.name}</div></div>}
       {detail && <div className="planet-modal" role="dialog" aria-modal="true">
         <div className="modal-scene"><Canvas camera={{position:[0, 4, 13], fov:52}}><Landscape planet={detail} /></Canvas><div className="scene-vignette" /><div className="scene-coordinate">PLANETARY SURFACE / {detail.name}</div><button className="close-modal" onClick={()=>setDetail(null)}>✕ <span>BACK TO ORBIT</span></button><div className="scene-title"><span>{detail.eyebrow}</span><h2>{detail.event}</h2><p>{detail.terrain}</p></div></div>
         <div className="modal-content"><div className="modal-number">DESTINATION {String(planets.findIndex(p=>p.id===detail.id)+1).padStart(2,"0")} <span> / TECHNOVATION</span></div><h3>{detail.name}<br/><em>{detail.event}</em></h3><p className="modal-description">{detail.description}</p><div className="event-facts"><div><span>FORMAT</span><b>{detail.format}</b></div><div><span>DATE</span><b>{detail.date}</b></div><div><span>STATUS</span><b className="status-upcoming">● DETAILS SOON</b></div></div><Link className="primary-button register-button" href={detail.id === "mercury" ? "/register?event=grand-hackathon-24-hr" : "/register"}>I WANT TO PARTICIPATE <span>↗</span></Link><button className="back-link" onClick={()=>setDetail(null)}>← RETURN TO SOLAR SYSTEM</button></div>
