@@ -27,6 +27,7 @@ export type EventItem = {
   prizeMoney?: string;
   proposalUrl?: string;
   format?: string;
+  tracks?: string[];
 };
 
 export const hackathonTracks = [
@@ -47,6 +48,7 @@ export const events: EventItem[] = [
     club: "IoT and Robotics Club",
     coordinator: "Dr. Awanit Kumar & Dr. Rohit Maheshwari",
     summary: "Working engineering & IoT project showcase hosted by the IoT and Robotics Club.",
+    tracks: ["software", "IoT", "not-IoT hardware", "management", "science (others)"],
     date: "7th Jan",
     time: "10:00 AM - 3:00 PM",
     venue: "Pathway (In Front of ATM to Dome)",
@@ -61,6 +63,7 @@ export const events: EventItem[] = [
     club: "IoT and Robotics Club",
     coordinator: "Mr. Harsh Verma & Mr. Gaurav Jain",
     summary: "Hands-on robotics design and innovation challenge by the IoT and Robotics Club.",
+    tracks: ["robotic arm", "robowar", "robo social application", "drones", "industrial automation", "AI-powered robo", "robo football"],
     date: "8th Jan",
     time: "10:00 AM - 3:00 PM",
     proposalUrl: "https://docs.google.com/document/d/1JKfkM10_f-mHos1MQmnfOeZxrc3YDits/edit",
@@ -73,6 +76,7 @@ export const events: EventItem[] = [
     club: "IIC and other clubs",
     coordinator: "Mr. Deepak Mahawar",
     summary: "Flagship 6-track hackathon across AgriTech, HealthTech, FinTech, Renewable Energy, EdTech, and BioTech.",
+    tracks: ["agritech", "health tech", "fin tech", "renewable energy", "ed tech", "bio tech"],
     date: "8th & 9th Jan",
     time: "9:00 AM - 5:00 PM",
     venue: "Seminar Hall",
@@ -90,6 +94,7 @@ export const events: EventItem[] = [
     club: "AI Club",
     coordinator: "Mr. Harsh Verma & Mr. Abhijeet Anand",
     summary: "Competitive gaming tournament featuring Counter-Strike (C-206) and BGMI (C-207).",
+    tracks: ["PUBG mobile", "counterstrike2"],
     date: "7-9 January",
     time: "1:00 PM - 3:00 PM",
     venue: "C-206 (CS) & C-207 (BGMI)",
@@ -138,6 +143,7 @@ export const events: EventItem[] = [
     club: "IPR and Makers Club",
     coordinator: "Dr. Abid Hussain, Dr. Pratima Rawal, Dr. Meenakshi, Dr. Awneet, Dr. Rupali Sharma & Dr. Vijay Kumar",
     summary: "Research methodology masterclass, poster presentation, and paper presentation across three days.",
+    tracks: ["AI", "technology driven solutions", "sustainable development", "interdisciplinary research", "others"],
     date: "07-01-2027 to 09-01-2027",
     time: "10:00 AM - 12:00 PM (Day 1 Masterclass & Poster) · Day 2-3 Paper Presentation",
     venue: "C-208 & Gallery 2nd Floor",
@@ -153,6 +159,7 @@ export const events: EventItem[] = [
     club: "Coding Club",
     coordinator: "Ms. Shalini Chawla",
     summary: "Cybersecurity and blockchain Capture the Flag competition.",
+    tracks: ["block chain", "ethical hacking", "others"],
     date: "9th Jan 2027",
     time: "9:00 AM - 5:00 PM",
     venue: "C-201 & C-202",
@@ -199,6 +206,7 @@ export const events: EventItem[] = [
     club: "Quantum Club",
     coordinator: "Dr. Bhavesh & Dr. Shreya",
     summary: "Quantum science and computing challenge hosted by the Quantum Club.",
+    tracks: ["polarization demo", "hybrid quantum sensor", "LED qubit model", "laser BB84", "sensor anomaly dashboard"],
     date: "09.01.2027",
     time: "9:30 AM - 4:30 PM",
     proposalUrl: "https://docs.google.com/document/d/1nTHTlKvEJWy7mpc7sTDqUo6rejAvrtc_/edit?usp=drive_link&ouid=109219627325615955175&rtpof=true&sd=true",

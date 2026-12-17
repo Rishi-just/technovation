@@ -28,6 +28,7 @@ export default function EventDetailPage({ params }: { params: { slug: string } }
     <div className="wf-detail-layout"><section className="wf-detail-main">
       <div className="wf-detail-meta"><div><span>SCHOOL · CLUB</span><b>{event.school} · {event.club}</b></div><div><span>DATE · TIME · VENUE</span><b>{scheduleSummary}</b></div><div><span>FEES · PRIZE MONEY</span><b>{feeSummary}{event.prizeMoney ? ` · ${event.prizeMoney}` : ""}</b></div></div>
       <h2>Event information</h2>
+      {event.tracks && <div className="wf-track-grid">{event.tracks.map(track => <div className="wf-track-card" key={track}><span>TRACK</span><h3>{track}</h3><p>Entry track for this event.</p></div>)}</div>}
       <details className="wf-accordion" open><summary>Overview <span>−</span></summary><p>{event.summary}</p></details>
       <details className="wf-accordion"><summary>Registration fees <span>＋</span></summary><p>{feeSummary}</p></details>
       <details className="wf-accordion"><summary>Date, time and venue <span>＋</span></summary><p>{scheduleSummary}</p></details>
