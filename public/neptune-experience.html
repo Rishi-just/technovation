@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neptune · Technovation</title>
+<meta name="claude:search" content="A cinematic, interactive 3D Neptune built with Three.js for a space-themed event website. Drag to rotate the planet, scroll to fly closer. Deep-blue procedural atmosphere with swirling clouds, a storm, electric-blue glow, bloom, stars and nebula. Similar to a NASA-style planet viewer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:#000008;color:#9fc8ff;font-family:"Helvetica Neue",Arial,sans-serif}
+body{height:100vh;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#cue{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;letter-spacing:.4em;text-transform:uppercase;opacity:.7;pointer-events:none}
+#cue i{display:block;width:1px;height:38px;margin:12px auto 0;background:linear-gradient(#5aa8ff,transparent);animation:p 2s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:.2;transform:scaleY(.5);transform-origin:top}50%{opacity:1;transform:scaleY(1)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+const NOISE=`
+float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+const VERT=`varying vec3 vP;varying vec3 vWN;varying vec3 vV;
+void main(){vP=position;vWN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const mobile=Math.min(innerWidth,innerHeight)<700;
+const cv=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+const PR=Math.min(devicePixelRatio||1,mobile?1.5:2);
+renderer.setPixelRatio(PR);renderer.setClearColor(0x000008,1);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,.1,600);
+const uTime={value:0},uLight={value:new THREE.Vector3(-.75,.42,.55).normalize()};
+
+/* ---------- planet ---------- */
+const tilt=new THREE.Group();tilt.rotation.z=.32;scene.add(tilt);
+const rig=new THREE.Group();tilt.add(rig);
+const spin=new THREE.Group();rig.add(spin);
+const seg=mobile?96:160;
+const planet=new THREE.Mesh(new THREE.SphereGeometry(2,seg,seg),new THREE.ShaderMaterial({
+ uniforms:{uTime,uLight},vertexShader:VERT,
+ fragmentShader:`uniform float uTime;uniform vec3 uLight;varying vec3 vP;varying vec3 vWN;varying vec3 vV;${NOISE}
+ vec3 rotA(vec3 v,vec3 a,float t){return v*cos(t)+cross(a,v)*sin(t)+a*dot(a,v)*(1.-cos(t));}
+ void main(){
+  vec3 p=normalize(vP);
+  vec3 c=normalize(vec3(.55,-.3,.78));
+  float dd=acos(clamp(dot(p,c),-1.,1.)),dy=p.y-c.y;
+  float de=sqrt(dd*dd+1.3*dy*dy);
+  vec3 q=rotA(p,c,3.4*exp(-de*de*8.));
+  float warp=fbm(vec3(q.x*2.,q.y*1.5,q.z*2.)+uTime*.01);
+  float bands=sin(q.y*9.+warp*3.6)*.5+.5;
+  float det=fbm(vec3(q.x*3.,q.y*10.,q.z*3.)+warp*1.5);
+  float streak=fbm(vec3(q.x*6.+uTime*.02,q.y*28.,q.z*6.));
+  vec3 deep=vec3(.012,.04,.28),mid=vec3(.04,.2,.88),cy=vec3(.2,.62,1.),wh=vec3(.8,.93,1.);
+  vec3 col=mix(deep,mid,smoothstep(.15,.85,bands*.6+det*.55));
+  col=mix(col,cy,smoothstep(.55,.9,det*.8+bands*.3)*.6);
+  col=mix(col,wh,smoothstep(.68,.86,streak)*smoothstep(.45,.7,det)*.7);
+  float eye=smoothstep(.2,.05,de),ring=smoothstep(.42,.18,de)*(1.-eye);
+  col=mix(col,deep*.5,ring*.5);col=mix(col,vec3(.6,.82,1.),eye*.85);
+  vec3 n=normalize(vWN),v=normalize(vV);
+  float diff=smoothstep(-.1,.75,dot(n,uLight));
+  float rim=pow(1.-max(dot(n,v),0.),3.);
+  vec3 o=col*(.05+1.2*diff)+vec3(.1,.4,1.)*rim*(.2+.9*diff);
+  gl_FragColor=vec4(o*.8,1.);
+ }`}));
+spin.add(planet);
+
+const clouds=new THREE.Mesh(new THREE.SphereGeometry(2.03,mobile?64:128,mobile?64:128),new THREE.ShaderMaterial({
+ uniforms:{uTime,uLight},vertexShader:VERT,transparent:true,depthWrite:false,
+ fragmentShader:`uniform float uTime;uniform vec3 uLight;varying vec3 vP;varying vec3 vWN;varying vec3 vV;${NOISE}
+ void main(){
+  vec3 p=normalize(vP);
+  float s=fbm(vec3(p.x*4.+uTime*.03,p.y*22.,p.z*4.)),w=fbm(p*3.-uTime*.02);
+  float a=smoothstep(.58,.82,s*.8+w*.45)*.5;
+  vec3 n=normalize(vWN);
+  float diff=smoothstep(-.1,.7,dot(n,uLight));
+  gl_FragColor=vec4(vec3(.7,.88,1.)*(.08+diff),a*(.25+.75*diff));
+ }`}));
+spin.add(clouds);
+
+const atmo=new THREE.Mesh(new THREE.SphereGeometry(2.32,64,64),new THREE.ShaderMaterial({
+ vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vN;void main(){float i=pow(max(.62-dot(vN,vec3(0.,0.,1.)),0.),3.2);gl_FragColor=vec4(.1,.42,1.,1.)*i*1.7;}`,
+ side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
+scene.add(atmo);
+
+/* ---------- stars ---------- */
+const SN=mobile?3500:7500,sp=new Float32Array(SN*3),sc=new Float32Array(SN*3),ss=new Float32Array(SN),sph=new Float32Array(SN);
+for(let i=0;i<SN;i++){
+ const u=Math.random()*2-1,t=Math.random()*6.2832,r=110+Math.random()*90,k=Math.sqrt(1-u*u);
+ sp.set([r*k*Math.cos(t),r*u,r*k*Math.sin(t)],i*3);
+ const m=Math.random(),c=m<.6?[.85,.9,1]:m<.85?[.55,.7,1]:[1,.88,.75];
+ sc.set(c,i*3);ss[i]=.7+Math.pow(Math.random(),7)*3.2;sph[i]=Math.random()*20;
+}
+const sg=new THREE.BufferGeometry();
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));sg.setAttribute('aCol',new THREE.BufferAttribute(sc,3));
+sg.setAttribute('aSize',new THREE.BufferAttribute(ss,1));sg.setAttribute('aPh',new THREE.BufferAttribute(sph,1));
+const stars=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:{uTime,uPR:{value:PR}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute vec3 aCol;attribute float aSize,aPh;uniform float uTime,uPR;varying vec3 vC;varying float vT;
+ void main(){vC=aCol;vT=.75+.25*sin(uTime*(.6+aPh*.05)+aPh);gl_PointSize=aSize*uPR*1.4;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vC;varying float vT;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vC,smoothstep(.5,0.,d)*vT);}`}));
+stars.frustumCulled=false;scene.add(stars);
+
+/* ---------- nebula ---------- */
+const neb=new THREE.Mesh(new THREE.SphereGeometry(300,48,48),new THREE.ShaderMaterial({uniforms:{uTime},side:THREE.BackSide,depthWrite:false,
+ vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uTime;varying vec3 vP;${NOISE}
+ void main(){vec3 d=normalize(vP);
+  float band=exp(-pow(dot(d,normalize(vec3(.5,.45,-.75)))*3.5,2.));
+  float n=fbm(d*2.6+vec3(uTime*.004,0.,0.)),m=fbm(d*5.+3.);
+  vec3 c=vec3(.02,.07,.32)*pow(n,2.2)*1.6+vec3(.1,.05,.3)*pow(m,3.)*band*1.2+vec3(.05,.14,.5)*band*pow(n,3.)*.9;
+  gl_FragColor=vec4(c*.75,1.);}`}));
+neb.renderOrder=-2;scene.add(neb);
+
+/* ---------- glowing particles ---------- */
+const DN=mobile?500:1400,dd=new Float32Array(DN*4);
+for(let i=0;i<DN;i++)dd.set([2.5+Math.pow(Math.random(),1.6)*3.5,Math.random()*6.2832,(Math.random()-.5)*2.2,(.03+Math.random()*.08)*(Math.random()<.5?1:-1)],i*4);
+const dg=new THREE.BufferGeometry();
+dg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(DN*3),3));dg.setAttribute('aD',new THREE.BufferAttribute(dd,4));
+const dust=new THREE.Points(dg,new THREE.ShaderMaterial({uniforms:{uTime,uPR:{value:PR}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute vec4 aD;uniform float uTime,uPR;varying float vA;
+ void main(){float a=aD.y+uTime*aD.w;vec3 p=vec3(cos(a)*aD.x,aD.z*(.5+.5*sin(a*2.+aD.x)),sin(a)*aD.x);
+  vec4 mv=modelViewMatrix*vec4(p,1.);vA=.35+.65*sin(uTime*.8+aD.y*7.)*sin(uTime*.8+aD.y*7.);
+  gl_PointSize=min(26./-mv.z*uPR*1.6,6.*uPR);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.3,.65,1.,smoothstep(.5,0.,d)*vA);}`}));
+dust.frustumCulled=false;dust.rotation.z=.32;scene.add(dust);
+
+/* ---------- post ---------- */
+const composer=new THREE.EffectComposer(renderer);
+composer.addPass(new THREE.RenderPass(scene,camera));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.6,.7,.22);
+composer.addPass(bloom);
+let aspect=1;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);
+ bloom.resolution.set(w/2,h/2);camera.aspect=aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+
+/* ---------- interaction ---------- */
+const S={intro:0,scroll:0};let zoomT=1,zoom=1,vy=0;
+const pts=new Map(),pd=()=>{const a=[...pts.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1;};
+const starts=new Map();
+let pinch=1;
+const relayScroll=deltaY=>parent.postMessage({type:'technovation-scroll',deltaY},location.origin);
+addEventListener('wheel',e=>relayScroll(e.deltaY),{passive:true});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);starts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2)pinch=pd();});
+cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;
+ const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size==2){}
+ else{rig.rotation.y+=dx*.006;vy=dx*.006;rig.rotation.x=Math.max(-.7,Math.min(.7,rig.rotation.x+dy*.004));}});
+cv.addEventListener('pointerup',e=>{const start=starts.get(e.pointerId);if(start){const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.abs(dy)>55&&Math.abs(dy)>Math.abs(dx)*1.15)relayScroll(-dy);starts.delete(e.pointerId);}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>pts.delete(e.pointerId)));
+
+/* ---------- animation ---------- */
+gsap.registerPlugin(ScrollTrigger);
+gsap.fromTo(cv,{opacity:0},{opacity:1,duration:2.2,ease:'power1.out'});
+
+const clock=new THREE.Clock();
+(function loop(){
+ requestAnimationFrame(loop);
+ const dt=Math.min(clock.getDelta(),.05),t=uTime.value+=dt;
+ spin.rotation.y+=dt*.035;clouds.rotation.y+=dt*.012;
+ if(!pts.size){rig.rotation.y+=vy;vy*=.94;}
+ zoom+=(zoomT-zoom)*Math.min(1,dt*5);
+ const af=aspect<1?1+(1-aspect)*.8:1;
+ const d=8*af;
+ camera.position.set(Math.sin(t*.13)*.18*d/8,Math.cos(t*.09)*.12*d/8,d);
+ camera.lookAt(0,0,0);
+ stars.rotation.y=t*.003;
+ composer.render();
+})();
+})();
+</script>
+</body>
+</html>

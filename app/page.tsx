@@ -174,6 +174,7 @@ export default function Home() {
   const [journey, setJourney] = useState(0);
   const activeStop = useRef(0);
   const homeFrame = useRef<HTMLIFrameElement>(null);
+  const neptuneFrame = useRef<HTMLIFrameElement>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const transitionTimer = useRef<number | undefined>(undefined);
@@ -190,11 +191,14 @@ export default function Home() {
   useEffect(() => {
     window.scrollTo(0, 0);
     const onHomeMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== homeFrame.current?.contentWindow) return;
-      if (event.data?.type === "technovation-scroll" && selectedRef.current === "sun") {
+      if (event.origin !== window.location.origin) return;
+      const fromHome = event.source === homeFrame.current?.contentWindow;
+      const fromNeptune = event.source === neptuneFrame.current?.contentWindow;
+      if (!fromHome && !fromNeptune) return;
+      if (event.data?.type === "technovation-scroll" && ((fromHome && selectedRef.current === "sun") || (fromNeptune && selectedRef.current === "neptune"))) {
         window.scrollBy({ top: Number(event.data.deltaY) || 0, behavior: "auto" });
       }
-      if (event.data?.type === "technovation-begin") goToPlanet("mercury");
+      if (fromHome && event.data?.type === "technovation-begin") goToPlanet("mercury");
     };
     const onScroll = () => {
       const index = Math.max(0, Math.min(journeyPlanets.length - 1, Math.round(window.scrollY / window.innerHeight)));
@@ -227,8 +231,8 @@ export default function Home() {
       <div className="journey-progress"><span style={{ width: `${progress}%` }} /></div>
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
-      <div className="journey-canvas"><Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[1, 1.5]}><SolarScene selected={selected} journey={journey} warp={warp} onSelect={id => goToPlanet(id)} /></Canvas></div>
-      <div className="journey-vignette" />
+      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[1, 1.5]}><SolarScene selected={selected} journey={journey} warp={warp} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
+      <div className={`journey-vignette ${selected === "neptune" ? "neptune-active" : ""}`} />
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
           <iframe ref={homeFrame} title="TECHNOVATION solar system homepage" src="/technovation-background/index.html" />
