@@ -41,7 +41,7 @@ void main(){vP=position;vWN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatr
 const mobile=Math.min(innerWidth,innerHeight)<700;
 const cv=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
-const PR=Math.min(devicePixelRatio||1,mobile?1.5:2);
+const PR=Math.min(devicePixelRatio||1,mobile?1:1.25);
 renderer.setPixelRatio(PR);renderer.setClearColor(0x000008,1);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,1,.1,600);
@@ -51,7 +51,7 @@ const uTime={value:0},uLight={value:new THREE.Vector3(-.75,.42,.55).normalize()}
 const tilt=new THREE.Group();tilt.rotation.z=.32;scene.add(tilt);
 const rig=new THREE.Group();tilt.add(rig);
 const spin=new THREE.Group();rig.add(spin);
-const seg=mobile?96:160;
+const seg=mobile?64:112;
 const planet=new THREE.Mesh(new THREE.SphereGeometry(2,seg,seg),new THREE.ShaderMaterial({
  uniforms:{uTime,uLight},vertexShader:VERT,
  fragmentShader:`uniform float uTime;uniform vec3 uLight;varying vec3 vP;varying vec3 vWN;varying vec3 vV;${NOISE}
@@ -100,7 +100,7 @@ const atmo=new THREE.Mesh(new THREE.SphereGeometry(2.32,64,64),new THREE.ShaderM
 scene.add(atmo);
 
 /* ---------- stars ---------- */
-const SN=mobile?3500:7500,sp=new Float32Array(SN*3),sc=new Float32Array(SN*3),ss=new Float32Array(SN),sph=new Float32Array(SN);
+const SN=mobile?1800:4200,sp=new Float32Array(SN*3),sc=new Float32Array(SN*3),ss=new Float32Array(SN),sph=new Float32Array(SN);
 for(let i=0;i<SN;i++){
  const u=Math.random()*2-1,t=Math.random()*6.2832,r=110+Math.random()*90,k=Math.sqrt(1-u*u);
  sp.set([r*k*Math.cos(t),r*u,r*k*Math.sin(t)],i*3);
@@ -128,7 +128,7 @@ const neb=new THREE.Mesh(new THREE.SphereGeometry(300,48,48),new THREE.ShaderMat
 neb.renderOrder=-2;scene.add(neb);
 
 /* ---------- glowing particles ---------- */
-const DN=mobile?500:1400,dd=new Float32Array(DN*4);
+const DN=mobile?260:720,dd=new Float32Array(DN*4);
 for(let i=0;i<DN;i++)dd.set([2.5+Math.pow(Math.random(),1.6)*3.5,Math.random()*6.2832,(Math.random()-.5)*2.2,(.03+Math.random()*.08)*(Math.random()<.5?1:-1)],i*4);
 const dg=new THREE.BufferGeometry();
 dg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(DN*3),3));dg.setAttribute('aD',new THREE.BufferAttribute(dd,4));

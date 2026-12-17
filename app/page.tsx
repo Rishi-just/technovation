@@ -28,6 +28,7 @@ const planetPosition = (data: PlanetData): [number, number, number] => data.id =
 
 function Planet({ data, selected, onSelect }: { data: PlanetData; selected: boolean; onSelect: () => void }) {
   const mesh = useRef<THREE.Mesh>(null);
+  const targetScale = useMemo(() => new THREE.Vector3(), []);
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = 512;
     const ctx = canvas.getContext("2d")!;
@@ -53,7 +54,7 @@ function Planet({ data, selected, onSelect }: { data: PlanetData; selected: bool
     if (mesh.current) {
       mesh.current.rotation.y += delta * (selected ? .34 : .12);
       const target = selected ? 1.12 : 1;
-      mesh.current.scale.lerp(new THREE.Vector3(target, target, target), .08);
+      mesh.current.scale.lerp(targetScale.setScalar(target), .08);
     }
   });
   return (
@@ -103,10 +104,11 @@ function WarpStreaks({ active }: { active: boolean }) {
 
 function SolarScene({ selected, onSelect, journey, warp }: { selected: string; onSelect: (id: string) => void; journey: number; warp: boolean }) {
   const { camera } = useThree();
+  const target = planetPosition(journeyPlanets.find(p => p.id === selected)!);
+  const destination = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, delta) => {
-    const target = planetPosition(journeyPlanets.find(p => p.id === selected)!);
-    const destination = new THREE.Vector3(target[0], target[1] + 1.1, target[2] + (selected === "sun" ? 8 : 5.5));
-    camera.position.lerp(destination, 1 - Math.exp(-delta * 1.35));
+    destination.set(target[0], target[1] + 1.1, target[2] + (selected === "sun" ? 8 : 5.5));
+    camera.position.lerp(destination, 1 - Math.exp(-delta * 3.2));
     camera.lookAt(target[0], target[1], target[2]);
   });
   return (
@@ -114,8 +116,8 @@ function SolarScene({ selected, onSelect, journey, warp }: { selected: string; o
       <ambientLight intensity={.65} />
       <pointLight position={[0, 2, 3]} intensity={70} color="#b9d9ff" distance={35} />
       <pointLight position={[-7, -4, -8]} intensity={30} color="#6042ff" distance={30} />
-      <Stars radius={100} depth={55} count={5000} factor={4} saturation={.15} fade speed={.35} />
-      <Sparkles count={90} scale={22} size={1.5} speed={.18} opacity={.5} color="#9fcaff" />
+      <Stars radius={100} depth={55} count={2800} factor={4} saturation={.15} fade speed={.35} />
+      <Sparkles count={45} scale={22} size={1.5} speed={.18} opacity={.5} color="#9fcaff" />
       <WarpStreaks active={warp} />
       <Sun onSelect={() => onSelect("sun")} />
       {planets.map(p => <Planet key={p.id} data={p} selected={selected === p.id} onSelect={() => onSelect(p.id)} />)}
@@ -126,7 +128,7 @@ function SolarScene({ selected, onSelect, journey, warp }: { selected: string; o
 
 function EarthOpening({ onSelect }: { onSelect: () => void }) {
   const earth = planets.find(p => p.id === "earth")!;
-  return <><ambientLight intensity={.3} /><directionalLight position={[-4, 3, 5]} intensity={3.2} color="#c5e5ff" /><pointLight position={[3, -2, -3]} intensity={14} color="#287bff" distance={12} /><Stars radius={45} depth={25} count={1500} factor={3} fade speed={.18} /><Planet data={earth} selected={false} onSelect={onSelect} /></>;
+  return <><ambientLight intensity={.3} /><directionalLight position={[-4, 3, 5]} intensity={3.2} color="#c5e5ff" /><pointLight position={[3, -2, -3]} intensity={14} color="#287bff" distance={12} /><Stars radius={45} depth={25} count={1000} factor={3} fade speed={.18} /><Planet data={earth} selected={false} onSelect={onSelect} /></>;
 }
 
 function Landscape({ planet }: { planet: PlanetData }) {
@@ -151,7 +153,7 @@ function Landscape({ planet }: { planet: PlanetData }) {
       <ambientLight intensity={.75} />
       <directionalLight position={[-5, 9, 4]} intensity={2.1} color={planet.accent} />
       <pointLight position={[4, 3, -5]} intensity={35} color={planet.color} distance={30} />
-      <Stars radius={80} depth={35} count={2600} factor={3} fade speed={.2} />
+      <Stars radius={80} depth={35} count={1800} factor={3} fade speed={.2} />
       <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.7, -10]}>
         <meshStandardMaterial color={planet.color} roughness={1} metalness={.05} />
       </mesh>
@@ -159,7 +161,7 @@ function Landscape({ planet }: { planet: PlanetData }) {
         <sphereGeometry args={[3.2, 32, 32]} />
         <meshBasicMaterial color={planet.accent} transparent opacity={.12} />
       </mesh>
-      <Sparkles count={130} scale={[30, 12, 30]} size={2} speed={.22} color={planet.accent} opacity={.55} />
+      <Sparkles count={80} scale={[30, 12, 30]} size={2} speed={.22} color={planet.accent} opacity={.55} />
     </>
   );
 }
@@ -182,7 +184,7 @@ export default function Home() {
   const goToPlanet = (id: string, scroll = true) => {
     setSelected(id); setDetail(null); setWarp(true);
     window.clearTimeout(transitionTimer.current);
-    transitionTimer.current = window.setTimeout(() => setWarp(false), 1500);
+    transitionTimer.current = window.setTimeout(() => setWarp(false), 1000);
     if (scroll) {
       const index = journeyPlanets.findIndex(p => p.id === id);
       window.scrollTo({ top: index * window.innerHeight, behavior: "smooth" });
@@ -206,7 +208,7 @@ export default function Home() {
         activeStop.current = index;
         setWarp(true);
         window.clearTimeout(transitionTimer.current);
-        transitionTimer.current = window.setTimeout(() => setWarp(false), 1500);
+        transitionTimer.current = window.setTimeout(() => setWarp(false), 1000);
       }
       setProgress((index + 1) / journeyPlanets.length * 100);
       setJourney(index / (journeyPlanets.length - 1));
@@ -231,7 +233,7 @@ export default function Home() {
       <div className="journey-progress"><span style={{ width: `${progress}%` }} /></div>
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
-      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[1, 1.5]}><SolarScene selected={selected} journey={journey} warp={warp} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
+      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[.85, 1.25]}><SolarScene selected={selected} journey={journey} warp={warp} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
       <div className={`journey-vignette ${selected === "neptune" ? "neptune-active" : ""}`} />
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
