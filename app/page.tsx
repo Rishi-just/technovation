@@ -93,17 +93,7 @@ function Sun({ onSelect }: { onSelect: () => void }) {
   </group>;
 }
 
-function WarpStreaks({ active }: { active: boolean }) {
-  const streaks = useMemo(() => Array.from({ length: 90 }, (_, i) => {
-    const angle = i * 2.399, radius = 3 + (i % 9) * 1.45;
-    const x = Math.cos(angle) * radius, y = Math.sin(angle) * radius;
-    const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x * .12, y * .12, 7), new THREE.Vector3(x, y, -18)]);
-    return <lineSegments key={i} geometry={geometry}><lineBasicMaterial color={i % 5 ? "#9dcaff" : "#fff0d4"} transparent opacity={active ? .62 : 0} /></lineSegments>;
-  }), [active]);
-  return <group visible={active}>{streaks}</group>;
-}
-
-function SolarScene({ selected, onSelect, warp }: { selected: string; onSelect: (id: string) => void; warp: boolean }) {
+function SolarScene({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
   const { camera } = useThree();
   const target = planetPosition(journeyPlanets.find(p => p.id === selected)!);
   const destination = useMemo(() => new THREE.Vector3(), []);
@@ -119,7 +109,6 @@ function SolarScene({ selected, onSelect, warp }: { selected: string; onSelect: 
       <pointLight position={[-7, -4, -8]} intensity={30} color="#6042ff" distance={30} />
       <Stars radius={100} depth={55} count={1600} factor={3} saturation={.12} fade speed={.2} />
       <Sparkles count={24} scale={22} size={1.2} speed={.12} opacity={.4} color="#9fcaff" />
-      <WarpStreaks active={warp} />
       <Sun onSelect={() => onSelect("sun")} />
       {planets.map(p => <Planet key={p.id} data={p} selected={selected === p.id} onSelect={() => onSelect(p.id)} />)}
       <OrbitControls enablePan={false} enableZoom={false} enableRotate={false} />
@@ -188,8 +177,11 @@ export default function Home() {
     selectedRef.current = id;
     setSelected(id);
     setTransition({ destination: id, id: ++transitionId.current });
+    travelLocked.current = true;
     window.clearTimeout(transitionTimer.current);
     transitionTimer.current = window.setTimeout(() => setTransition(null), 1000);
+    window.clearTimeout(unlockTimer.current);
+    unlockTimer.current = window.setTimeout(() => { travelLocked.current = false; }, 1050);
   };
   const advanceOneStop = (delta: number) => {
     if (Math.abs(delta) < 8 || travelLocked.current) return;
@@ -197,13 +189,10 @@ export default function Home() {
     const nextIndex = Math.max(0, Math.min(journeyPlanets.length - 1, activeStop.current + direction));
     if (nextIndex === activeStop.current) return;
 
-    travelLocked.current = true;
     activeStop.current = nextIndex;
     programmaticTarget.current = nextIndex;
     beginTravel(journeyPlanets[nextIndex].id);
     window.scrollTo({ top: nextIndex * window.innerHeight, behavior: "smooth" });
-    window.clearTimeout(unlockTimer.current);
-    unlockTimer.current = window.setTimeout(() => { travelLocked.current = false; }, 1050);
   };
   const goToPlanet = (id: string, scroll = true) => {
     setDetail(null);
@@ -290,7 +279,7 @@ export default function Home() {
       <div className="journey-progress"><span ref={progressBar} /></div>
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
-      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[.65, 1]}><SolarScene selected={selected} warp={Boolean(transition)} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
+      <div className="journey-canvas">{selected === "neptune" ? <iframe ref={neptuneFrame} className="neptune-frame" title="Animated 3D Neptune" src="/neptune-experience.html" /> : <Canvas camera={{ position: [0, 2, 16], fov: 48 }} dpr={[.65, 1]}><SolarScene selected={selected} onSelect={id => goToPlanet(id)} /></Canvas>}</div>
       <div className={`journey-vignette ${selected === "neptune" ? "neptune-active" : ""}`} />
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
