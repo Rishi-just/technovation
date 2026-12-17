@@ -173,12 +173,14 @@ export default function Home() {
   const [transition, setTransition] = useState<{ destination: string; id: number } | null>(null);
   const activeStop = useRef(0);
   const programmaticTarget = useRef<number | null>(null);
+  const travelLocked = useRef(false);
   const homeFrame = useRef<HTMLIFrameElement>(null);
   const neptuneFrame = useRef<HTMLIFrameElement>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const transitionTimer = useRef<number | undefined>(undefined);
   const scrollSettleTimer = useRef<number | undefined>(undefined);
+  const unlockTimer = useRef<number | undefined>(undefined);
   const transitionId = useRef(0);
   const progressBar = useRef<HTMLSpanElement>(null);
   const beginTravel = (id: string) => {
@@ -189,11 +191,26 @@ export default function Home() {
     window.clearTimeout(transitionTimer.current);
     transitionTimer.current = window.setTimeout(() => setTransition(null), 1000);
   };
+  const advanceOneStop = (delta: number) => {
+    if (Math.abs(delta) < 8 || travelLocked.current) return;
+    const direction = delta > 0 ? 1 : -1;
+    const nextIndex = Math.max(0, Math.min(journeyPlanets.length - 1, activeStop.current + direction));
+    if (nextIndex === activeStop.current) return;
+
+    travelLocked.current = true;
+    activeStop.current = nextIndex;
+    programmaticTarget.current = nextIndex;
+    beginTravel(journeyPlanets[nextIndex].id);
+    window.scrollTo({ top: nextIndex * window.innerHeight, behavior: "smooth" });
+    window.clearTimeout(unlockTimer.current);
+    unlockTimer.current = window.setTimeout(() => { travelLocked.current = false; }, 1050);
+  };
   const goToPlanet = (id: string, scroll = true) => {
     setDetail(null);
     beginTravel(id);
     if (scroll) {
       const index = journeyPlanets.findIndex(p => p.id === id);
+      activeStop.current = index;
       programmaticTarget.current = index;
       window.scrollTo({ top: index * window.innerHeight, behavior: "smooth" });
     }
@@ -206,9 +223,25 @@ export default function Home() {
       const fromNeptune = event.source === neptuneFrame.current?.contentWindow;
       if (!fromHome && !fromNeptune) return;
       if (event.data?.type === "technovation-scroll" && ((fromHome && selectedRef.current === "sun") || (fromNeptune && selectedRef.current === "neptune"))) {
-        window.scrollBy({ top: Number(event.data.deltaY) || 0, behavior: "auto" });
+        advanceOneStop(Number(event.data.deltaY) || 0);
       }
       if (fromHome && event.data?.type === "technovation-begin") goToPlanet("mercury");
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) < 8) return;
+      event.preventDefault();
+      advanceOneStop(event.deltaY);
+    };
+    let touchStartY = 0;
+    const onTouchStart = (event: TouchEvent) => { touchStartY = event.touches[0]?.clientY ?? 0; };
+    const onTouchMove = (event: TouchEvent) => {
+      const currentY = event.touches[0]?.clientY ?? touchStartY;
+      if (Math.abs(touchStartY - currentY) > 12) event.preventDefault();
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const endY = event.changedTouches[0]?.clientY ?? touchStartY;
+      const delta = touchStartY - endY;
+      if (Math.abs(delta) > 45) advanceOneStop(delta);
     };
     const onScroll = () => {
       const progressValue = Math.max(0, Math.min(100, (window.scrollY / (window.innerHeight * (journeyPlanets.length - 1))) * 100));
@@ -229,12 +262,21 @@ export default function Home() {
       }, 160);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("message", onHomeMessage);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("message", onHomeMessage);
       window.clearTimeout(scrollSettleTimer.current);
       window.clearTimeout(transitionTimer.current);
+      window.clearTimeout(unlockTimer.current);
     };
   }, []);
   useEffect(() => {
