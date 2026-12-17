@@ -248,7 +248,7 @@ export default function Home() {
         })}
       </div>
 
-      {warp && <div className="warp-overlay"><video className="travel-video" src="/planet-travel.mp4" autoPlay muted playsInline onEnded={() => setWarp(false)} /><div className="warp-caption">ENTERING {selectedPlanet.name}</div></div>}
+      {warp && <div className="warp-overlay"><div className="warp-caption">ENTERING {selectedPlanet.name}</div></div>}
       {detail && <div className="planet-modal" role="dialog" aria-modal="true">
         <div className="modal-scene"><Canvas camera={{position:[0, 4, 13], fov:52}}><Landscape planet={detail} /></Canvas><div className="scene-vignette" /><div className="scene-coordinate">PLANETARY SURFACE / {detail.name}</div><button className="close-modal" onClick={()=>setDetail(null)}>✕ <span>BACK TO ORBIT</span></button><div className="scene-title"><span>{detail.eyebrow}</span><h2>{detail.event}</h2><p>{detail.terrain}</p></div></div>
         <div className="modal-content"><div className="modal-number">DESTINATION {String(planets.findIndex(p=>p.id===detail.id)+1).padStart(2,"0")} <span> / TECHNOVATION</span></div><h3>{detail.name}<br/><em>{detail.event}</em></h3><p className="modal-description">{detail.description}</p><div className="event-facts"><div><span>FORMAT</span><b>{detail.format}</b></div><div><span>DATE</span><b>{detail.date}</b></div><div><span>STATUS</span><b className="status-upcoming">● DETAILS SOON</b></div></div><Link className="primary-button register-button" href={detail.id === "mercury" ? "/register?event=grand-hackathon-24-hr" : "/register"}>I WANT TO PARTICIPATE <span>↗</span></Link><button className="back-link" onClick={()=>setDetail(null)}>← RETURN TO SOLAR SYSTEM</button></div>
