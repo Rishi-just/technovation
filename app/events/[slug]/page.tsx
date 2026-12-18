@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { eventSlug, events, findEvent } from "../../../lib/events";
 import { Eyebrow, WireframeShell } from "../../components/wireframe-shell";
 
+const REGISTRATION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSei1FdEDtHm3D1pI7NWT1mhGGAXCu6kqyjizEc1Nxt9FpYwWQ/viewform";
+
 export function generateStaticParams() {
   return events.map(event => ({ slug: eventSlug(event.title) }));
 }
@@ -17,7 +19,6 @@ export default function EventDetailPage({ params }: { params: { slug: string } }
   const event = findEvent(params.slug);
   if (!event) notFound();
   const related = events.filter(item => item.category === event.category && item.title !== event.title).slice(0, 3);
-  const registrationUrl = `/login?next=${encodeURIComponent(`/register?event=${eventSlug(event.title)}`)}`;
   const schedule = [event.date, event.time, event.venue].filter(Boolean).join(" · ") || "To be announced";
   const fees = [event.individualFee && `Individual: ${event.individualFee}`, event.teamFee && `Team: ${event.teamFee}`].filter(Boolean).join(" · ") || "To be announced";
   return <WireframeShell><main className="wf-content">
@@ -30,7 +31,7 @@ export default function EventDetailPage({ params }: { params: { slug: string } }
       <details className="wf-accordion"><summary>Prizes <span>＋</span></summary><p>{event.prizes || "Prize information will be announced by the event coordinator."}</p></details>
       <details className="wf-accordion"><summary>Rules and eligibility <span>＋</span></summary><p>Rules and eligibility details will be announced by the event coordinator.</p></details>
       <details className="wf-accordion"><summary>Coordinator <span>＋</span></summary><p>{event.coordinator ? `Faculty coordinator: ${event.coordinator}.` : "Coordinator details will be announced soon."}</p></details>
-      <Link className="wf-primary-button" href={registrationUrl}>Sign in to register <span>↗</span></Link>
+      <a className="wf-primary-button" href={REGISTRATION_URL} target="_blank" rel="noopener noreferrer">Register <span>↗</span></a>
     </section><aside className="wf-detail-aside"><Eyebrow>AT A GLANCE</Eyebrow><h2>{event.title}</h2><p>{event.category}</p>{event.coordinator && <div className="wf-coordinator"><span>FACULTY COORDINATOR</span><b>{event.coordinator}</b></div>}{event.prizes && <div className="wf-coordinator"><span>PRIZES</span><b>{event.prizes}</b></div>}<p className="wf-data-note">Only details included in the current event plan are shown. Other information will appear when confirmed.</p></aside></div>
     {related.length > 0 && <section className="wf-related"><Eyebrow>MORE IN {event.category.toUpperCase()}</Eyebrow><div className="wf-event-grid">{related.map(item => <Link key={item.title} className="wf-event-card" href={`/events/${eventSlug(item.title)}`}><span className="wf-card-index">{item.category}</span><h3>{item.title}</h3><p>{item.summary || "Details to be announced."}</p><span className="wf-card-link">EXPLORE EVENT <b>↗</b></span></Link>)}</div></section>}
   </main></WireframeShell>;
