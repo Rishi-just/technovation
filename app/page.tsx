@@ -119,6 +119,10 @@ export default function Home() {
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) homeFrame.current?.contentWindow?.postMessage({ type: "technovation-sync-size" }, window.location.origin);
+    };
+    window.addEventListener("pageshow", onPageShow);
     window.addEventListener("message", onHomeMessage);
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -126,6 +130,7 @@ export default function Home() {
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("message", onHomeMessage);
       window.clearTimeout(scrollSettleTimer.current);
       window.clearTimeout(transitionTimer.current);
