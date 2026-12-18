@@ -21,59 +21,65 @@ const planets: PlanetData[] = [
 ];
 const sun: PlanetData = { id:"sun", name:"SUN", event:"THE SOLAR SYSTEM", eyebrow:"OUR JOURNEY BEGINS AT THE STAR", description:"At the center of our planetary journey, a star brings every world into one system. Scroll onward to travel outward through the TECHNOVATION universe." };
 const journeyPlanets = [sun, ...planets];
+const WHEEL_GESTURE_IDLE_MS = 200;
 export default function Home() {
   const [selected, setSelected] = useState("sun");
-  const [transition, setTransition] = useState<{ destination: string; id: number } | null>(null);
   const activeStop = useRef(0);
-  const programmaticTarget = useRef<number | null>(null);
-  const travelLocked = useRef(false);
   const homeFrame = useRef<HTMLIFrameElement>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
-  const transitionTimer = useRef<number | undefined>(undefined);
   const scrollSettleTimer = useRef<number | undefined>(undefined);
-  const unlockTimer = useRef<number | undefined>(undefined);
-  const transitionId = useRef(0);
+  const wheelGestureTimer = useRef<number | undefined>(undefined);
+  const wheelGestureActive = useRef(false);
   const progressBar = useRef<HTMLSpanElement>(null);
-  const beginTravel = (id: string) => {
-    if (selectedRef.current === id) return;
-    selectedRef.current = id;
-    setSelected(id);
-    setTransition({ destination: id, id: ++transitionId.current });
-    travelLocked.current = true;
-    window.clearTimeout(transitionTimer.current);
-    transitionTimer.current = window.setTimeout(() => setTransition(null), 1000);
-    window.clearTimeout(unlockTimer.current);
-    unlockTimer.current = window.setTimeout(() => { travelLocked.current = false; }, 1050);
+  const planetVideoRef = useRef<HTMLVideoElement>(null);
+  const getStopTop = (index: number) => {
+    const chapter = document.querySelectorAll<HTMLElement>(".planet-chapter")[index];
+    return chapter ? chapter.getBoundingClientRect().top + window.scrollY : index * window.innerHeight;
   };
   const advanceOneStop = (delta: number) => {
-    if (Math.abs(delta) < 8 || travelLocked.current) return;
+    if (Math.abs(delta) < 8) return;
     const direction = delta > 0 ? 1 : -1;
     const nextIndex = Math.max(0, Math.min(journeyPlanets.length - 1, activeStop.current + direction));
     if (nextIndex === activeStop.current) return;
 
     activeStop.current = nextIndex;
-    programmaticTarget.current = nextIndex;
-    beginTravel(journeyPlanets[nextIndex].id);
-    window.scrollTo({ top: nextIndex * window.innerHeight, behavior: "smooth" });
+    const id = journeyPlanets[nextIndex].id;
+    selectedRef.current = id;
+    setSelected(id);
+    window.scrollTo(0, getStopTop(nextIndex));
+  };
+  const advanceFromWheelGesture = (delta: number) => {
+    if (Math.abs(delta) < 8) return;
+    if (!wheelGestureActive.current) {
+      wheelGestureActive.current = true;
+      advanceOneStop(delta);
+    }
+    window.clearTimeout(wheelGestureTimer.current);
+    wheelGestureTimer.current = window.setTimeout(() => {
+      wheelGestureActive.current = false;
+    }, WHEEL_GESTURE_IDLE_MS);
   };
   const goToPlanet = (id: string, scroll = true) => {
-    beginTravel(id);
     if (scroll) {
       const index = journeyPlanets.findIndex(p => p.id === id);
       activeStop.current = index;
-      programmaticTarget.current = index;
-      window.scrollTo({ top: index * window.innerHeight, behavior: "smooth" });
+    }
+    selectedRef.current = id;
+    setSelected(id);
+    if (scroll) {
+      window.scrollTo(0, getStopTop(journeyPlanets.findIndex(p => p.id === id)));
     }
   };
   useEffect(() => {
+    document.documentElement.classList.add("planet-journey");
     window.scrollTo(0, 0);
     const onHomeMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const fromHome = event.source === homeFrame.current?.contentWindow;
       if (!fromHome) return;
       if (event.data?.type === "technovation-scroll" && selectedRef.current === "sun") {
-        advanceOneStop(Number(event.data.deltaY) || 0);
+        advanceFromWheelGesture(Number(event.data.deltaY) || 0);
       }
       if (fromHome && event.data?.type === "technovation-begin") goToPlanet("mercury");
     };
@@ -83,7 +89,7 @@ export default function Home() {
       // chained copy of that same gesture in the parent document as well.
       if (homeFrame.current && event.composedPath().includes(homeFrame.current)) return;
       event.preventDefault();
-      advanceOneStop(event.deltaY);
+      advanceFromWheelGesture(event.deltaY);
     };
     let touchStartY = 0;
     const onTouchStart = (event: TouchEvent) => { touchStartY = event.touches[0]?.clientY ?? 0; };
@@ -97,21 +103,20 @@ export default function Home() {
       if (Math.abs(delta) > 45) advanceOneStop(delta);
     };
     const onScroll = () => {
-      const progressValue = Math.max(0, Math.min(100, (window.scrollY / (window.innerHeight * (journeyPlanets.length - 1))) * 100));
+      const lastStopTop = getStopTop(journeyPlanets.length - 1);
+      const progressValue = Math.max(0, Math.min(100, lastStopTop ? (window.scrollY / lastStopTop) * 100 : 0));
       if (progressBar.current) progressBar.current.style.width = `${progressValue}%`;
       window.clearTimeout(scrollSettleTimer.current);
       scrollSettleTimer.current = window.setTimeout(() => {
-        const settledIndex = Math.max(0, Math.min(journeyPlanets.length - 1, Math.round(window.scrollY / window.innerHeight)));
-        const target = programmaticTarget.current;
-        if (target !== null && Math.abs(window.scrollY - target * window.innerHeight) < window.innerHeight * .6) {
-          activeStop.current = target;
-          programmaticTarget.current = null;
-          return;
+        const stopTops = journeyPlanets.map((_, index) => getStopTop(index));
+        const settledIndex = stopTops.reduce((nearest, top, index) => Math.abs(top - window.scrollY) < Math.abs(stopTops[nearest] - window.scrollY) ? index : nearest, 0);
+        if (settledIndex !== activeStop.current) {
+          activeStop.current = settledIndex;
         }
-        programmaticTarget.current = null;
-        if (settledIndex === activeStop.current) return;
-        activeStop.current = settledIndex;
-        beginTravel(journeyPlanets[settledIndex].id);
+        const settledTop = stopTops[settledIndex];
+        if (Math.abs(window.scrollY - settledTop) > 4) {
+          window.scrollTo({ top: settledTop, behavior: "smooth" });
+        }
       }, 160);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -125,6 +130,7 @@ export default function Home() {
     window.addEventListener("pageshow", onPageShow);
     window.addEventListener("message", onHomeMessage);
     return () => {
+      document.documentElement.classList.remove("planet-journey");
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
@@ -133,10 +139,16 @@ export default function Home() {
       window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("message", onHomeMessage);
       window.clearTimeout(scrollSettleTimer.current);
-      window.clearTimeout(transitionTimer.current);
-      window.clearTimeout(unlockTimer.current);
+      window.clearTimeout(wheelGestureTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (planetVideoRef.current) {
+      planetVideoRef.current.playbackRate = 0.4;
+    }
+  }, [selected]);
+
   return (
     <main className={`site-shell ${selected === "sun" ? "sun-active" : ""}`}>
       <div className="grain" />
@@ -144,7 +156,7 @@ export default function Home() {
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
       <div className={`journey-canvas planet-video-scene planet-video-${selected}`} aria-hidden="true">
-        {selected !== "sun" && <video key={selected} className="planet-scene-video" src={`/videos/planets/${selected}.mp4`} autoPlay muted loop playsInline preload="none" onError={event => { event.currentTarget.style.display = "none"; }} />}
+        {selected !== "sun" && <video key={selected} ref={planetVideoRef} className="planet-scene-video" src={`/videos/planets/${selected}.mp4`} autoPlay muted loop playsInline preload="auto" onError={event => { event.currentTarget.style.display = "none"; }} />}
       </div>
       <div className="journey-vignette" />
       <div className="journey-scenes">
@@ -159,8 +171,6 @@ export default function Home() {
         </section>;
         })}
       </div>
-
-      {transition && <div className="warp-overlay" key={transition.id} aria-hidden="true"><video className="warp-video" src="/planet-travel.mp4" autoPlay muted playsInline preload="auto" /><div className="warp-caption">ENTERING {journeyPlanets.find(planet => planet.id === transition.destination)?.name}</div></div>}
     </main>
   );
 }
