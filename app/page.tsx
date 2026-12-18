@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { EventCategory } from "../lib/events";
+import { EventCategory, events, eventSlug } from "../lib/events";
 
 type PlanetData = {
   id: string; name: string; event: string; eyebrow: string; description: string;
@@ -166,7 +166,7 @@ export default function Home() {
         {planets.map((planet, planetIndex) => {
           const index = planetIndex + 1;
           return <section className="planet-chapter" key={planet.id} aria-label={`${planet.name}: ${planet.event}`}>
-          <div className="chapter-copy"><span className="chapter-index">{String(index + 1).padStart(2, "0")} / 09 · {planet.eyebrow}</span><h1>{planet.event}</h1><p>{planet.description}</p>{planet.category && <Link className="chapter-enter" href={`/planets/${planet.id}`}>BATTLE HERE <span>↗</span></Link>}</div>
+          <div className="chapter-copy"><span className="chapter-index">{String(index + 1).padStart(2, "0")} / 09 · {planet.eyebrow}</span><h1>{planet.event}</h1><p>{planet.description}</p>{planet.category && <Link className="chapter-enter" href={`/events/${eventSlug((events.find(e => e.category === planet.category) ?? { title: '' }).title)}`}>BATTLE HERE <span>↗</span></Link>}</div>
           <div className="chapter-scroll">SCROLL TO TRAVEL <span>↓</span></div>
         </section>;
         })}
