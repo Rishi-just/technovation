@@ -74,3 +74,7 @@ html,body{height:100%;scroll-behavior:smooth}.site-shell{min-height:100%;overflo
 .warp-caption{z-index:1;bottom:12%;text-align:center;text-shadow:0 2px 18px #000;}
 
 @media(prefers-reduced-motion:reduce){.warp-overlay{animation:none;opacity:0;}}
+
+/* Place the category titles lower in the viewport at each scroll stop. */
+.planet-chapter:not(.homepage-chapter) .chapter-copy{transform:translateY(clamp(0px,12vh,116px));}
+@media(max-width:650px){.planet-chapter:not(.homepage-chapter) .chapter-copy{transform:translateY(clamp(0px,8vh,72px));}}
