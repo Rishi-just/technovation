@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+
 import { EventCategory, events, eventSlug } from "../lib/events";
 
 type PlanetData = {
@@ -21,6 +22,7 @@ const planets: PlanetData[] = [
 ];
 const sun: PlanetData = { id:"sun", name:"SUN", event:"THE SOLAR SYSTEM", eyebrow:"OUR JOURNEY BEGINS AT THE STAR", description:"At the center of our planetary journey, a star brings every world into one system. Scroll onward to travel outward through the TECHNOVATION universe." };
 const journeyPlanets = [sun, ...planets];
+
 const WHEEL_GESTURE_IDLE_MS = 200;
 export default function Home() {
   const [selected, setSelected] = useState("sun");
@@ -28,6 +30,7 @@ export default function Home() {
   const homeFrame = useRef<HTMLIFrameElement>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
+
   const scrollSettleTimer = useRef<number | undefined>(undefined);
   const wheelGestureTimer = useRef<number | undefined>(undefined);
   const wheelGestureActive = useRef(false);
@@ -85,8 +88,7 @@ export default function Home() {
     };
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) < 8) return;
-      // The embedded Sun scene relays its own wheel gesture. Don't process a
-      // chained copy of that same gesture in the parent document as well.
+      // The embedded Sun scene relays its own wheel gesture.
       if (homeFrame.current && event.composedPath().includes(homeFrame.current)) return;
       event.preventDefault();
       advanceFromWheelGesture(event.deltaY);
@@ -105,7 +107,7 @@ export default function Home() {
     const onScroll = () => {
       const lastStopTop = getStopTop(journeyPlanets.length - 1);
       const progressValue = Math.max(0, Math.min(100, lastStopTop ? (window.scrollY / lastStopTop) * 100 : 0));
-      if (progressBar.current) progressBar.current.style.width = `${progressValue}%`;
+      if (progressBar.current) progressBar.current.style.width = progressValue + "%";
       window.clearTimeout(scrollSettleTimer.current);
       scrollSettleTimer.current = window.setTimeout(() => {
         const stopTops = journeyPlanets.map((_, index) => getStopTop(index));
@@ -156,9 +158,25 @@ export default function Home() {
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
       <div className={`journey-canvas planet-video-scene planet-video-${selected}`} aria-hidden="true">
-        {selected !== "sun" && <video key={selected} ref={planetVideoRef} className="planet-scene-video" src={`/videos/planets/${selected}.mp4`} autoPlay muted loop playsInline preload="auto" onError={event => { event.currentTarget.style.display = "none"; }} />}
+        {selected === "mercury" && <div className="mercury-image-scene" />}
+        {selected === "venus" && <div className="venus-image-scene" />}
+        {selected === "earth" && <div className="earth-image-scene" />}
+        {selected === "mars" && <div className="mars-image-scene" />}
+        {selected === "jupiter" && <div className="jupiter-image-scene" />}
+        {selected === "saturn" && <div className="saturn-image-scene" />}
+        {selected === "uranus" && <div className="uranus-image-scene" />}
+        {selected === "neptune" && <div className="neptune-image-scene" />}
+        {selected !== "sun" && selected !== "mercury" && selected !== "venus" && selected !== "earth" && selected !== "mars" && selected !== "jupiter" && selected !== "saturn" && selected !== "uranus" && selected !== "neptune" && <video key={selected} ref={planetVideoRef} className="planet-scene-video" src={`/videos/planets/${selected}.mp4`} autoPlay muted loop playsInline preload="auto" onError={event => { event.currentTarget.style.display = "none"; }} />}
       </div>
       <div className="journey-vignette" />
+      {selected !== "sun" && (() => {
+        const planet = planets.find(p => p.id === selected);
+        const event = events.find(e => e.category === planet?.category);
+        return event ? <div className="planet-action-frame">
+          <span className="planet-event-count" aria-label={` ${events.filter(item => item.category === planet?.category).length} events`}>{String(events.filter(item => item.category === planet?.category).length).padStart(2, "0")}</span>
+          <Link className="planet-action-button" href={`/events/${eventSlug(event.title)}`}>EXPLORE EVENTS <span aria-hidden="true">→</span></Link>
+        </div> : null;
+      })()}
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
           {selected === "sun" && <iframe ref={homeFrame} title="TECHNOVATION solar system homepage" src="/technovation-background/index.html" />}
@@ -166,7 +184,7 @@ export default function Home() {
         {planets.map((planet, planetIndex) => {
           const index = planetIndex + 1;
           return <section className="planet-chapter" key={planet.id} aria-label={`${planet.name}: ${planet.event}`}>
-          <div className="chapter-copy"><span className="chapter-index">{String(index + 1).padStart(2, "0")} / 09 · {planet.eyebrow}</span><h1>{planet.event}</h1><p>{planet.description}</p>{planet.category && <Link className="chapter-enter" href={`/events/${eventSlug((events.find(e => e.category === planet.category) ?? { title: '' }).title)}`}>BATTLE HERE <span>↗</span></Link>}</div>
+          <div className={`chapter-copy ${planet.id === "mercury" || planet.id === "venus" || planet.id === "earth" || planet.id === "mars" || planet.id === "jupiter" || planet.id === "saturn" || planet.id === "uranus" || planet.id === "neptune" ? "mercury-copy" : ""}`}><span className="chapter-index">{String(index + 1).padStart(2, "0")} / 09 · {planet.eyebrow}</span><h1>{planet.event}</h1><p>{planet.description}</p>{false && planet.category && <Link className="chapter-enter" href={`/events/${eventSlug((events.find(e => e.category === planet.category) ?? { title: '' }).title)}`}>{planet.id === "mercury" || planet.id === "venus" || planet.id === "earth" || planet.id === "mars" || planet.id === "jupiter" || planet.id === "saturn" || planet.id === "uranus" || planet.id === "neptune" ? "EXPLORE EVENTS" : "BATTLE HERE"} <span>↗</span></Link>}</div>
           <div className="chapter-scroll">SCROLL TO TRAVEL <span>↓</span></div>
         </section>;
         })}
