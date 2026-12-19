@@ -2,9 +2,6 @@ import Link from "next/link";
 
 const links = [
   ["Events", "/events"],
-  ["Hackathon", "/hackathon"],
-  ["Schedule", "/schedule"],
-  ["Sponsors", "/sponsors"],
   ["About", "/about"],
 ] as const;
 
@@ -20,7 +17,7 @@ export function WireframeHeader() {
 }
 
 export function WireframeFooter() {
-  return <footer className="wf-footer"><Link className="wf-brand" href="/">T<span>·</span> TECHNOVATION</Link><span>Career Point University · TECHNOVATION 2027</span><nav><Link href="/events">Events</Link><Link href="/schedule">Schedule</Link><Link href="/sponsors">Sponsors</Link><Link href="/resources/team">Team</Link><Link href="/resources/accommodation">Accommodation</Link><Link href="/resources/faq">FAQ</Link><Link href="/resources/gallery">Gallery</Link></nav></footer>;
+  return <footer className="wf-footer"><Link className="wf-brand" href="/">T<span>·</span> TECHNOVATION</Link><span>Career Point University · TECHNOVATION 2027</span><nav><Link href="/events">Events</Link><Link href="/resources/faq">FAQ</Link></nav></footer>;
 }
 
 export function WireframeShell({ children }: { children: React.ReactNode }) {
