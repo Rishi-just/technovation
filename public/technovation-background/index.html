@@ -31,8 +31,7 @@
     grid-column:2;justify-self:center;
     font-family:"Orbitron",system-ui,sans-serif;font-weight:900;
     letter-spacing:.16em;font-size:19px;font-style:italic;
-    background:transparent;
-    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin:0;color:#ffd9b0;
     text-shadow:0 0 26px rgba(255,122,24,.35),0 2px 14px rgba(0,0,0,.9);
   }
   .cta{
@@ -49,18 +48,17 @@
   }
   .kicker{
     font-size:13px;letter-spacing:.42em;color:#9fb0cc;text-transform:uppercase;
-    margin-bottom:16px;
+    margin-bottom:0;
   }
-  h1{
+  .hero h1{
     font-family:"Orbitron",system-ui,sans-serif;font-weight:900;font-style:italic;
     font-size:clamp(38px,7.2vw,98px);margin:0;line-height:.95;
     letter-spacing:.02em;
-    background:transparent;
-    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin:0;color:#ffd9b0;
     filter:drop-shadow(0 0 34px rgba(120,170,255,.28));
   }
   .sub{
-    margin-top:14px;font-size:clamp(11px,1.5vw,16px);letter-spacing:.52em;
+    margin-top:8px;font-size:clamp(11px,1.5vw,16px);letter-spacing:.52em;
     color:#b9c6dc;text-transform:uppercase;
   }
   .rule{
@@ -114,7 +112,7 @@
     .brand{font-size:14px;letter-spacing:.12em}
     .cta{padding:8px 12px;font-size:11px}
     .hero{padding:0 18px 8vh}
-    h1{font-size:clamp(36px,8vw,50px)}
+    .hero h1{font-size:clamp(36px,8vw,50px)}
     .kicker{font-size:10px;letter-spacing:.28em}
     .sub{font-size:10px;letter-spacing:.28em}
     .pills{gap:20px;margin-top:18px;font-size:10px;letter-spacing:.2em}
@@ -133,13 +131,14 @@
 
 <div class="site" id="site">
   <header class="nav">
-    <div class="brand">TECHNOVATION</div>
+    <h1 class="brand">TECHNOVATION</h1>
     <a class="cta" href="/events" target="_top">Events ↗</a>
   </header>
 
   <section class="hero">
+
+
     <div class="kicker">Career Point University Presents</div>
-    <h1>TECHNOVATION</h1>
     <div class="sub">A Multi-Dimensional Tech Fest</div>
     <div class="rule"></div>
     <button class="begin" data-parent-action="begin">Begin the Journey →</button>
@@ -192,7 +191,7 @@ const CONFIG = {
   bloomRadius: 0.58,
   bloomThreshold: 0.34,
   cameraStart: { x: 1.0, y: 4.6, z: 42 },
-  target: { x: 1.4, y: -2.6, z: 0 }
+  target: { x: 1.4, y: -0.9, z: 0 }
 };
 
 const PALETTE = {
