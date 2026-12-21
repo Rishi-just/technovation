@@ -171,6 +171,7 @@ export const events: EventItem[] = [
       "Round 3 (Debugging Challenge) tests end-to-end debugging and code optimization.",
       "Evaluation is based on accuracy, execution efficiency, and total bugs/vulnerabilities resolved; organizers' decisions are final.",
     ],
+    judgingCriteria: "Evaluated on bug detection accuracy, security vulnerability identification, code optimization, and execution efficiency.",
   },
   {
     title: "Capture the Flag (Cyber Security & Blockchain)",
@@ -221,6 +222,7 @@ export const events: EventItem[] = [
       "No rocket launches, propulsion demonstrations, powered mechanical models, or hazardous/flammable materials are permitted.",
       "Exhibitors must arrange displays within their allotted stall space, keep areas clean, and explain their exhibits to visitors.",
     ],
+    judgingCriteria: "Non-competitive educational exhibition focused on scientific awareness, creativity, and knowledge sharing.",
   },
 
   {
@@ -254,6 +256,7 @@ export const events: EventItem[] = [
     summary: "Two-evening cultural showcase featuring solo, duet, and group singing, band, and dance performances across classical, folk, and contemporary genres.",
     coordinator: "Prof. (Dr.) Anita Singh; Dr. Hemlata Sharma",
     coordinatorEmail: "anita.singh@cpur.edu.in",
+    level: "Intra-university",
     mode: "Offline",
     date: "7–8 January 2027",
     time: "5:00 PM–8:00 PM",
@@ -271,6 +274,7 @@ export const events: EventItem[] = [
       "Songs, lyrics, costumes, and choreography must be decent and non-offensive; political or communal content is prohibited.",
       "Participants must bring their own instruments, props, and costumes; pre-recorded backing tracks require prior approval.",
     ],
+    judgingCriteria: "Evaluated by senior music/dance faculty and external guest artists on artistic expression, coordination, and stage presence.",
   },
   {
     title: "Art of Expression Workshop with Exhibition-cum-Sale",
@@ -278,10 +282,12 @@ export const events: EventItem[] = [
     summary: "Two-day hands-on art workshop and exhibition-cum-sale organized by the School of Arts and Humanities & Fine Arts Club.",
     coordinator: "Dr. Anjali Ramaria",
     coordinatorEmail: "anjali.ramaria@cpur.edu.in",
+    level: "Open",
     mode: "Offline",
     date: "8–9 January 2027",
     time: "Workshop 10:00 AM–2:00 PM · Exhibition 10:00 AM–3:00 PM",
     venue: "Workshop: Room B-202 · Exhibition: OAT Area",
+    teamSize: "Individual",
     eligibility: "Open to students interested in fine arts, clay art, and creative crafts",
     individualFee: "Free (No registration fee)",
     prizes: "Certificates only (Converted to Exhibition)",
@@ -292,6 +298,7 @@ export const events: EventItem[] = [
       "Workshop runs 10:00 AM–2:00 PM in Room B-202; Exhibition-cum-Sale runs 10:00 AM–3:00 PM at the OAT Area.",
       "Participants must follow Fine Arts Club and coordinator guidelines for stall setup and campus decorum.",
     ],
+    judgingCriteria: "Non-competitive exhibition-cum-sale (no judging; participation certificates provided).",
   },
 
   {
@@ -374,12 +381,28 @@ export const events: EventItem[] = [
   {
     title: "BGMI Air Battleship",
     category: "Sports & Entertainment Events",
+    summary: "Time-boxed, kill-based BGMI Air Battleship custom-room championship where 20 squads of 4 players compete on campus under live supervision.",
     coordinator: "Ms. Megha Gandhi; Ms. Kashish Tiwari",
+    coordinatorEmail: "megha.gandhi@cpur.edu.in",
+    level: "Intra-university & School",
+    mode: "Online (BGMI custom room, played on campus)",
     date: "9 January 2027",
     time: "12:00 PM–2:00 PM",
+    venue: "Seminar Hall",
+    teamSize: "Squad of 4 players (20 teams max)",
+    eligibility: "Open to both school and university students",
     individualFee: "₹125",
     teamFee: "₹500",
-    prizes: "1st ₹5,000 · 2nd ₹3,000 · 3rd ₹2,000",
+    prizes: "1st ₹5,000 · 2nd ₹3,000 · 3rd ₹2,000 · Certificates for all",
+    rounds: "Single custom-room championship match (20 squads, max 2-hour slot) with live observer view and verified kill-table ranking.",
+    rules: [
+      "All 20 teams (4 players each, including 1 team captain) play together in one organiser-hosted BGMI custom room on campus.",
+      "Room ID and password are shared with team captains at the venue just before the match and must not be shared outside.",
+      "Only registered players may join, each using their own account on a mobile phone (no emulators allowed).",
+      "Players who miss the room closing time cannot join; if a single player disconnects, the match continues (replayed only if the room or venue network fails for everyone).",
+      "Hacks, scripts, emulators, teaming with other squads, stream-sniping, or outside help lead to immediate disqualification; organisers' decisions are final.",
+    ],
+    judgingCriteria: "Ranked by total team kills (eliminations) verified from result screenshots and live observer screen; top 3 teams win 1st, 2nd, and 3rd prizes.",
   },
   {
     title: "Technovation Mafia",
@@ -404,6 +427,7 @@ export const events: EventItem[] = [
       "Eliminated players must remain silent and may not influence active players.",
       "Harassment, personal attacks, or discriminatory remarks are prohibited; the moderator's decision is final.",
     ],
+    judgingCriteria: "Outcome based on game winning conditions: Villagers win by eliminating all Mafia; Mafia wins by reaching majority control (tie-breaker if required).",
   },
 
   {
@@ -529,6 +553,7 @@ export const events: EventItem[] = [
       "The 3-phase competition (MCQs, oral clinical reasoning, and practical case-based assessment) takes place at the end of Day 2.",
       "All hands-on taping and cupping sessions must follow supervised lab hygiene and clinical safety protocols.",
     ],
+    judgingCriteria: "Cumulative score across 3 phases: Round I (MCQs), Round II (Oral Questioning), and Round III (Practical Case-Based Assessment).",
   },
 
   {
