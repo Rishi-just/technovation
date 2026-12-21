@@ -149,6 +149,45 @@
   @media(prefers-reduced-motion:reduce) {
     .scroll {animation:none}
   }
+
+  .event-countdown {
+    pointer-events:none;display:flex;flex-direction:column;align-items:center;
+    gap:12px;margin-bottom:clamp(24px,5vh,64px);
+    color:#ffe0bc;font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  }
+  .countdown-caption {
+    font-family:"DM Mono",ui-monospace,Consolas,monospace;
+    font-size:10px;letter-spacing:.22em;color:#b7c2d8;text-transform:uppercase;
+  }
+  .countdown-values {display:flex;align-items:center;gap:clamp(10px,2vw,30px)}
+  .countdown-unit {min-width:52px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .countdown-unit strong {
+    font-size:clamp(28px,3.3vw,54px);font-weight:650;line-height:1;
+    font-variant-numeric:tabular-nums;letter-spacing:.035em;
+    text-shadow:0 0 20px rgba(255,122,24,.35);
+  }
+  .countdown-unit small {
+    font:10px "DM Mono",ui-monospace,Consolas,monospace;
+    letter-spacing:.16em;text-transform:uppercase;color:#a8b4cc;
+  }
+  .countdown-separator {color:#ff9b4a;font-size:22px;align-self:flex-start;line-height:1.5}
+  .countdown-started {font-size:clamp(20px,2.5vw,36px);font-weight:600;letter-spacing:.12em}
+  .event-countdown [hidden] {display:none}
+  @media(max-width:760px), (pointer:coarse) and (max-height:520px) {
+    .event-countdown {gap:7px;margin-bottom:clamp(12px,2.5svh,24px)}
+    .countdown-caption {font-size:9px;letter-spacing:.12em}
+    .countdown-values {gap:8px}
+    .countdown-unit {min-width:38px}
+    .countdown-unit strong {font-size:clamp(23px,6vw,34px)}
+    .countdown-unit small {font-size:8px;letter-spacing:.1em}
+    .countdown-separator {font-size:16px}
+  }
+  @media(pointer:coarse) and (max-height:520px) and (orientation:landscape) {
+    .event-countdown {margin-bottom:8px;gap:4px}
+    .countdown-unit strong {font-size:22px}
+    .countdown-unit {min-width:28px}
+    .countdown-values {gap:4px}
+  }
 </style>
 </head>
 <body>
@@ -162,6 +201,19 @@
   </header>
 
   <section class="hero">
+    <div class="event-countdown" aria-label="Countdown to 7 January 2027">
+      <div class="countdown-caption">Countdown · 07 January 2027</div>
+      <div class="countdown-values" id="countdown-values" role="timer" aria-live="off">
+        <div class="countdown-unit"><strong id="cd-days">00</strong><small>Days</small></div>
+        <span class="countdown-separator" aria-hidden="true">:</span>
+        <div class="countdown-unit"><strong id="cd-hours">00</strong><small>Hours</small></div>
+        <span class="countdown-separator" aria-hidden="true">:</span>
+        <div class="countdown-unit"><strong id="cd-minutes">00</strong><small>Minutes</small></div>
+        <span class="countdown-separator" aria-hidden="true">:</span>
+        <div class="countdown-unit"><strong id="cd-seconds">00</strong><small>Seconds</small></div>
+      </div>
+      <div id="countdown-started" class="countdown-started" hidden>COUNTDOWN COMPLETE</div>
+    </div>
 
 
     <div class="kicker">Career Point University Presents</div>
@@ -180,6 +232,32 @@
   <b>drag</b> orbit &nbsp; <b>wheel</b> zoom &nbsp; <b>H</b> hide overlay &nbsp; <b>S</b> save png
 </div>
 
+<script>
+(() => {
+  // 7 January 2027, midnight in India (IST).
+  const target = Date.parse('2027-01-07T00:00:00+05:30');
+  const values = document.getElementById('countdown-values');
+  const started = document.getElementById('countdown-started');
+  const fields = ['cd-days','cd-hours','cd-minutes','cd-seconds'].map(id => document.getElementById(id));
+  function updateCountdown() {
+    const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+    if (remaining === 0) {
+      values.hidden = true;
+      started.hidden = false;
+      return;
+    }
+    const parts = [Math.floor(remaining / 86400), Math.floor(remaining / 3600) % 24,
+      Math.floor(remaining / 60) % 60, remaining % 60];
+    fields.forEach((field, index) => { field.textContent = String(parts[index]).padStart(2,'0'); });
+  }
+  updateCountdown();
+  const timer = window.setInterval(() => {
+    updateCountdown();
+    if (!started.hidden) window.clearInterval(timer);
+  }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateCountdown(); });
+})();
+</script>
 <div id="boot"><div><b>TECHNOVATION</b>warming up the solar system…</div></div>
 
 <script type="importmap">

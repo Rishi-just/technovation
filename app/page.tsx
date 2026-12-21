@@ -1,10 +1,9 @@
  "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import PlanetScene from "./components/planet-scene";
 
-import { EventCategory, events, eventSlug } from "../lib/events";
+import { EventCategory, events } from "../lib/events";
 
 type PlanetData = {
   id: string; name: string; event: string; eyebrow: string; description: string;
@@ -179,13 +178,9 @@ export default function Home() {
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
           {selected === "sun" && <iframe ref={homeFrame} title="TECHNOVATION solar system homepage" src="/technovation-background/index.html" />}
         </section>
-        {planets.map((planet, planetIndex) => {
-          const index = planetIndex + 1;
-          return <section className="planet-chapter" key={planet.id} aria-label={`${planet.name}: ${planet.event}`}>
-          <div className={`chapter-copy ${planet.id === "mercury" || planet.id === "venus" || planet.id === "earth" || planet.id === "mars" || planet.id === "jupiter" || planet.id === "saturn" || planet.id === "uranus" || planet.id === "neptune" ? "mercury-copy" : ""}`}><span className="chapter-index">{String(index + 1).padStart(2, "0")} / 09 · {planet.eyebrow}</span><h1>{planet.event}</h1><p>{planet.description}</p>{false && planet.category && <Link className="chapter-enter" href={`/events/${eventSlug((events.find(e => e.category === planet.category) ?? { title: '' }).title)}`}>{planet.id === "mercury" || planet.id === "venus" || planet.id === "earth" || planet.id === "mars" || planet.id === "jupiter" || planet.id === "saturn" || planet.id === "uranus" || planet.id === "neptune" ? "EXPLORE EVENTS" : "BATTLE HERE"} <span>↗</span></Link>}</div>
-          <div className="chapter-scroll">SCROLL TO TRAVEL <span>↓</span></div>
-        </section>;
-        })}
+        {planets.map(planet =>
+          <section className="planet-chapter" key={planet.id} aria-hidden="true" />
+        )}
       </div>
     </main>
   );
