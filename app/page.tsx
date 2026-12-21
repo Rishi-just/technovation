@@ -27,6 +27,11 @@ const journeyPlanets = [sun, ...planets];
 const WHEEL_GESTURE_IDLE_MS = 200;
 export default function Home() {
   const [selected, setSelected] = useState("sun");
+  const [loadedPlanets, setLoadedPlanets] = useState<string[]>([]);
+  useEffect(() => {
+    if (selected === "sun") return;
+    setLoadedPlanets(previous => previous.includes(selected) ? previous : [...previous, selected]);
+  }, [selected]);
   const activeStop = useRef(0);
   const homeFrame = useRef<HTMLIFrameElement>(null);
   const selectedRef = useRef(selected);
@@ -95,12 +100,19 @@ export default function Home() {
       advanceFromWheelGesture(event.deltaY);
     };
     let touchStartY = 0;
-    const onTouchStart = (event: TouchEvent) => { touchStartY = event.touches[0]?.clientY ?? 0; };
+    let nativeTouchScroll = false;
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY = event.touches[0]?.clientY ?? 0;
+      const scene = (event.target as Element | null)?.closest(".planet-live");
+      nativeTouchScroll = !!scene && scene.scrollHeight > scene.clientHeight + 1;
+    };
     const onTouchMove = (event: TouchEvent) => {
+      if (nativeTouchScroll) return;
       const currentY = event.touches[0]?.clientY ?? touchStartY;
       if (Math.abs(touchStartY - currentY) > 12) event.preventDefault();
     };
     const onTouchEnd = (event: TouchEvent) => {
+      if (nativeTouchScroll) return;
       const endY = event.changedTouches[0]?.clientY ?? touchStartY;
       const delta = touchStartY - endY;
       if (Math.abs(delta) > 45) advanceOneStop(delta);
@@ -156,10 +168,12 @@ export default function Home() {
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
       <div className={`journey-canvas planet-video-scene planet-video-${selected}`} aria-hidden="true" />
       <div className="journey-vignette" />
-      {planets.filter(planet => planet.id === selected).map(planet =>
-        <PlanetScene key={planet.id} planet={planet}
-          count={events.filter(event => event.category === planet.category).length}
-          destinations={journeyPlanets} onNavigate={goToPlanet} />
+      {planets.filter(planet => planet.id === selected || loadedPlanets.includes(planet.id)).map(planet =>
+        <div key={planet.id} hidden={planet.id !== selected}>
+          <PlanetScene planet={planet} active={planet.id === selected}
+            count={events.filter(event => event.category === planet.category).length}
+            destinations={journeyPlanets} onNavigate={goToPlanet} />
+        </div>
       )}
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">

@@ -7,7 +7,7 @@ import EarthGlobe from "./earth-globe";
 
 type Destination = { id: string; name: string };
 type Planet = Destination & { event: string; description: string; category?: string };
-type Props = { planet: Planet; count: number; destinations: Destination[]; onNavigate: (id: string) => void };
+type Props = { planet: Planet; active: boolean; count: number; destinations: Destination[]; onNavigate: (id: string) => void };
 
 const themes: Record<string, [string, string, string, string]> = {
   mercury: ["TEAM", "COMPETITIONS", "TECH", "INNOVATION"],
@@ -19,14 +19,19 @@ const themes: Record<string, [string, string, string, string]> = {
   uranus: ["HANDS-ON", "PRACTICE", "SKILLS", "TRAINING"],
   neptune: ["DEBATE", "DISCUSSION", "LEAD", "LEADERSHIP"]
 };
-export default function PlanetScene({ planet, count, destinations, onNavigate }: Props) {
+export default function PlanetScene({ planet, active, count, destinations, onNavigate }: Props) {
   const stars = useRef<HTMLCanvasElement>(null);
   const globe = useRef<HTMLCanvasElement>(null);
   const art = useRef<HTMLDivElement>(null);
+  const renderedSize = useRef("");
   useEffect(() => {
+    if (!active) return;
     let timer: number | undefined;
     const render = () => {
       const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const sizeKey = [w, h, dpr, art.current?.clientWidth ?? 0].join(":");
+      if (renderedSize.current === sizeKey) return;
+      renderedSize.current = sizeKey;
       const sky = stars.current;
       if (sky) {
         sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr);
@@ -47,9 +52,13 @@ export default function PlanetScene({ planet, count, destinations, onNavigate }:
     const resize = () => { window.clearTimeout(timer); timer = window.setTimeout(render, 150); };
     render(); window.addEventListener("resize", resize);
     return () => { window.removeEventListener("resize", resize); window.clearTimeout(timer); };
-  }, [planet.id]);
+  }, [planet.id, active]);
 
   return <section className={"mercury-live planet-live planet-live-" + planet.id} aria-label={planet.name + " events"}>
+    <header className="planet-phone-header">
+      <button type="button" onClick={() => onNavigate("sun")}>TECHNOVATION</button>
+      <span>{String(destinations.findIndex(d => d.id === planet.id) + 1).padStart(2, "0")} / {String(destinations.length).padStart(2, "0")}</span>
+    </header>
     <canvas ref={stars} className="mercury-stars" aria-hidden="true" />
     <div ref={art} className="mercury-artwork" aria-hidden="true">
       <svg className="mercury-orbit" viewBox="0 0 300 300">

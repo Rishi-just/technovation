@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eventSlug, eventsForCategory, findPlanet, planetDestinations } from "../../../lib/events";
+import PlanetMobileArtwork from "../../components/planet-mobile-artwork";
 import { Eyebrow, WireframeShell } from "../../components/wireframe-shell";
 
 export function generateStaticParams() {
@@ -25,6 +26,7 @@ export default function PlanetCategoryPage({ params }: { params: { slug: string 
       <div className="planet-world-shade" />
       <Link className="planet-world-back" href="/">← RETURN TO THE SOLAR SYSTEM</Link>
       <div className="planet-world-title"><Eyebrow>PLANET {planet.number} / 08 · {planet.category}</Eyebrow><h1>{planet.name}</h1><p>{planet.intro}</p><a className="planet-world-jump" href="#planet-events">ENTER THE ARENA <span>↓</span></a></div>
+      <PlanetMobileArtwork id={planet.id} />
       <span className="planet-world-coordinate">SURFACE / {planet.name.toUpperCase()} · TECHNOVATION 2027</span>
     </section>
     <section className="wf-content planet-event-content" id="planet-events">

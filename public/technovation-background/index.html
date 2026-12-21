@@ -123,6 +123,32 @@
     .brand{font-size:12px;letter-spacing:.1em}
     .cta{padding:7px 10px;font-size:10px}
   }
+
+  /* Phone composition only; the desktop solar-system layout is unchanged. */
+  @media(max-width:760px), (pointer:coarse) and (max-height:520px) {
+    .nav {display:flex;justify-content:space-between;align-items:center;padding:12px 18px;gap:8px}
+    .brand {font-size:clamp(12px,3.5vw,18px);letter-spacing:.1em}
+    .cta {min-height:40px;display:inline-flex;align-items:center;padding:8px 13px}
+    .hero {justify-content:flex-end;padding:0 18px max(12svh,56px)}
+    .kicker {font-size:clamp(10px,2.8vw,14px);letter-spacing:.18em;line-height:1.4}
+    .sub {margin-top:8px;font-size:clamp(12px,3.4vw,17px);letter-spacing:.2em;line-height:1.55}
+    .rule {margin:10px 0;width:65%}
+    .begin {min-height:48px;padding:10px 24px;font-size:13px;letter-spacing:.13em}
+    .pills {margin-top:14px;gap:19px;font-size:10px;letter-spacing:.12em}
+    .pills span+span::before {left:-10px}
+    .scroll {bottom:max(10px,env(safe-area-inset-bottom));font-size:9px;letter-spacing:.18em}
+  }
+  @media(pointer:coarse) and (max-height:520px) and (orientation:landscape) {
+    .hero {position:absolute;right:0;bottom:0;width:45%;height:100%;padding:48px 12px 25px;justify-content:center}
+    .nav {padding:7px 14px}
+    .rule {margin:4px 0}
+    .pills {margin-top:8px;gap:14px}
+    .begin {min-height:40px;padding:8px 14px}
+    .scroll {left:25%;bottom:8px}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .scroll {animation:none}
+  }
 </style>
 </head>
 <body>
@@ -182,6 +208,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
    dolly so the scene never sits still.
    ═══════════════════════════════════════════════════════════════════ */
 
+const isPhoneViewport = (w,h) => w <= 760 || (h <= 520 && matchMedia('(pointer: coarse)').matches);
+let mobileLayout = false;
 const CONFIG = {
   seed: 20261126,
   fov: 46,
@@ -222,7 +250,7 @@ scene.fog = new THREE.FogExp2(0x04050b, 0.0052);
 
 const initW = Math.max(stage.clientWidth || innerWidth || 1, 1);
 const initH = Math.max(stage.clientHeight || innerHeight || 1, 1);
-const initDpr = Math.min(devicePixelRatio || 1, 2);
+const initDpr = Math.min(devicePixelRatio || 1, isPhoneViewport(initW,initH) ? 1.25 : 2);
 
 const camera = new THREE.PerspectiveCamera(CONFIG.fov, initW / initH, 0.1, 400);
 camera.position.set(CONFIG.cameraStart.x, CONFIG.cameraStart.y, CONFIG.cameraStart.z);
@@ -784,9 +812,81 @@ let pointer={x:0,y:0}, pointerTarget={x:0,y:0};
 let appliedPx=0, appliedPy=0;
 addEventListener('pointermove',e=>{
   const w=stage.clientWidth||innerWidth||1, h=stage.clientHeight||innerHeight||1;
+  if(mobileLayout) return;
   pointerTarget.x=(e.clientX/w)*2-1;
   pointerTarget.y=(e.clientY/h)*2-1;
 },{passive:true});
+
+// Phone-only orbital composition. The original wide scene is restored on desktop.
+const phoneOrbits=new THREE.Group();
+phoneOrbits.visible=false;
+scene.add(phoneOrbits);
+const phoneRadii=[2.5,3.05,3.65,4.25,4.85,5.45,6.05,6.65];
+const phonePhases=[2.5,-0.45,0.85,-2.35,1.65,-0.85,2.9,0.25];
+for(const radius of phoneRadii){
+  const points=[];
+  for(let i=0;i<=160;i++){
+    const a=i/160*Math.PI*2;
+    points.push(new THREE.Vector3(Math.cos(a)*radius,Math.sin(a)*radius*.72,Math.sin(a)*radius*.18));
+  }
+  phoneOrbits.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({color:PALETTE.orbit,transparent:true,opacity:.32,depthWrite:false})
+  ));
+}
+const phoneStarMaterial=starMat.clone();
+phoneStarMaterial.uniforms=starUniforms;
+phoneStarMaterial.fragmentShader=phoneStarMaterial.fragmentShader.replace('i<6','i<3');
+function configurePhoneScene(w,h){
+  const phone=isPhoneViewport(w,h);
+  if(phone!==mobileLayout){
+    mobileLayout=phone;
+    starGroup.scale.setScalar(phone ? .16 : 1);
+    if(phone) starGroup.position.copy(star.position).multiplyScalar(-.16);
+    else starGroup.position.set(0,0,0);
+    star.material=phone ? phoneStarMaterial : starMat;
+    pointLight.position.copy(phone ? new THREE.Vector3(0,0,0) : star.position);
+    pointLight.intensity=phone ? 100 : 5200;
+    starGeo.setDrawRange(0,phone ? 2200 : CONFIG.starCount);
+    dustGeo.setDrawRange(0,phone ? 420 : CONFIG.dustCount);
+    dust.scale.setScalar(phone ? .16 : 1);
+    if(phone) dust.position.copy(star.position).multiplyScalar(-.16);
+    else dust.position.set(0,0,0);
+    phoneOrbits.visible=phone;
+    trailGroup.visible=!phone;
+    comet.visible=!phone;
+    shaftGroup.visible=!phone;
+    bloom.enabled=!phone;
+    controls.enabled=!phone;
+    rocks.forEach((rock,i)=>{rock.visible=!phone;});
+    planets.forEach(pl=>{
+      pl.orbit.visible=!phone;
+      pl.grp.scale.setScalar(phone ? .24 : 1);
+      if(!phone) pl.grp.position.set(pl.def.x,pl.def.y,pl.def.z);
+    });
+    pointer.x=pointer.y=0;
+    pointerTarget.x=pointerTarget.y=0;
+    appliedPx=appliedPy=0;
+    if(!phone){
+      camera.position.set(CONFIG.cameraStart.x,CONFIG.cameraStart.y,CONFIG.cameraStart.z);
+      controls.target.set(CONFIG.target.x,CONFIG.target.y,CONFIG.target.z);
+      controls.update();
+    }
+  }
+  if(phone){
+    const aspect=w/h;
+    if(aspect>1.25){
+      const z=46;
+      controls.target.set(13,0,0);
+      camera.position.set(13,6,z);
+    }else{
+      const z=Math.max(32,15.8/(2*Math.tan(CONFIG.fov*Math.PI/360)*aspect));
+      controls.target.set(0,-z*.12,0);
+      camera.position.set(0,-z*.12+z*.16,z);
+    }
+    controls.update();
+  }
+}
 
 let fixedCaptureSize=false;
 let lastW=initW, lastH=initH, lastDpr=initDpr;
@@ -795,9 +895,10 @@ function syncSize(force=false){
   const w=stage.clientWidth||innerWidth;
   const h=stage.clientHeight||innerHeight;
   if(w<=0||h<=0) return;
-  const dpr=Math.min(devicePixelRatio||1,2);
+  const dpr=Math.min(devicePixelRatio||1,isPhoneViewport(w,h)?1.25:2);
   if(!force&&w===lastW&&h===lastH&&dpr===lastDpr) return;
   lastW=w; lastH=h; lastDpr=dpr;
+  configurePhoneScene(w,h);
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(dpr);
@@ -835,7 +936,13 @@ const clock=new THREE.Clock();
 let elapsed=0;
 const tmpV=new THREE.Vector3();
 
-function animate(){
+let lastPhoneFrame=0;
+function animate(now=0){
+  if(mobileLayout && now-lastPhoneFrame<33){
+    requestAnimationFrame(animate);
+    return;
+  }
+  lastPhoneFrame=now;
   const dt=Math.min(clock.getDelta(),0.05);
   elapsed+=dt;
 
@@ -849,6 +956,12 @@ function animate(){
   // planets: spin on axis, bob vertically, drift along their trail
   for(const pl of planets){
     pl.mesh.rotation.y+=dt*pl.def.spin;
+    if(mobileLayout){
+      const index=planets.indexOf(pl), a=phonePhases[index]+elapsed*(.025+index*.002);
+      const r=phoneRadii[index];
+      pl.grp.position.set(Math.cos(a)*r,Math.sin(a)*r*.72,Math.sin(a)*r*.18);
+      continue;
+    }
     pl.grp.position.y=pl.def.y+Math.sin(elapsed*0.42*pl.bob+pl.phase)*0.16;
     const wobble=Math.sin(elapsed*0.18+pl.phase)*0.10;
     pl.grp.position.x=pl.def.x+wobble;
@@ -915,7 +1028,7 @@ function animate(){
   if(!window.__ready){window.__ready=true;document.getElementById('boot').classList.add('done');}
   requestAnimationFrame(animate);
 }
-animate();
+requestAnimationFrame(animate);
 
 /* ── capture mode: ?shot=1 hides the site chrome for a clean plate,
       ?w=1920&h=1080 forces an exact render size for headless capture ── */
@@ -948,7 +1061,7 @@ window.addEventListener('touchstart', e => { touchY = e.touches[0]?.clientY ?? 0
 window.addEventListener('touchend', e => {
   const nextY = e.changedTouches[0]?.clientY ?? touchY;
   const deltaY = touchY - nextY;
-  if (Math.abs(deltaY) > 12) window.parent.postMessage({ type: 'technovation-scroll', deltaY }, window.location.origin);
+  if (Math.abs(deltaY) > (mobileLayout ? 45 : 12)) window.parent.postMessage({ type: 'technovation-scroll', deltaY }, window.location.origin);
 }, { passive: true });
 document.querySelectorAll('[data-parent-action]').forEach(button => button.addEventListener('click', () => {
   window.parent.postMessage({ type: 'technovation-begin' }, window.location.origin);
