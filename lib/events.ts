@@ -222,14 +222,6 @@ export const events: EventItem[] = [
       "Exhibitors must arrange displays within their allotted stall space, keep areas clean, and explain their exhibits to visitors.",
     ],
   },
-  {
-    title: "Nanotech Innovation & Challenge",
-    category: "Technical Events",
-    coordinator: "Dr. Meenakshi Kumari",
-    date: "8–9 January 2027",
-    time: "9:30 AM–4:30 PM",
-    venue: "C-002 & Seminar Hall",
-  },
 
   {
     title: "CineCraft 360 – Spot the Vision, Edit the Magic",
