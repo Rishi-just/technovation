@@ -1,20 +1,20 @@
 # TECHNOVATION 2027
 
-A space-themed festival website for Career Point University. Visitors can travel through a planetary journey, browse event categories, and explore event details.
+A space-themed festival website for Career Point University, Kota. Visitors can explore the solar-system journey, browse event categories, and find participation details for individual events.
 
 ## Features
 
-- Interactive solar-system landing experience with planet navigation
-- Eight planet destinations linked to festival event categories
-- Searchable event browser and individual event profiles
-- Event information including schedules, fees, eligibility, rules, coordinators, and prizes where available
-- Responsive layouts for desktop and mobile
-- Gold glow and hover effects on prize cards
-- Official Google Form links for registration
+- Interactive solar-system landing experience with eight planet destinations
+- Event categories mapped to planets
+- Searchable event browser with category filters
+- Event profiles showing available dates, venues, fees, eligibility, rules, coordinators, and prizes
+- Festival schedule, FAQ, and information pages
+- Responsive desktop and mobile layouts
+- Registration links to the official Google Form
 
-## Run locally
+## Getting started
 
-Install Node.js 20 or newer and npm, then run
+Install Node.js 20 or newer and npm. From the project directory, run
 
 ```bash
 npm ci
@@ -23,52 +23,52 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-To build and run the production version
+For a production build, run
 
 ```bash
 npm run build
 npm run start
 ```
 
-## Main routes
+## Pages
 
 | Route | Description |
 | --- | --- |
 | `/` | Solar-system journey |
-| `/planets/[slug]` | Planet destination and its event category |
-| `/events` | Event browser |
-| `/events/[slug]` | Individual event profile |
+| `/planets/[slug]` | Planet and its event category |
+| `/events` | Search and filter events |
+| `/events/[slug]` | Individual event details |
 | `/hackathon` | Grand Hackathon information |
-| `/schedule` | Festival schedule |
-| `/about` | About the festival |
-| `/sponsors` | Sponsors |
-| `/resources/[slug]` | Resource pages, including FAQ |
+| `/schedule` | Day-by-day program overview |
+| `/about` | Festival overview |
+| `/sponsors` | Sponsor announcements |
+| `/resources/faq` | Frequently asked questions |
 | `/register` | Link to the official registration form |
 
 ## Project structure
 
 ```text
-app/                 Next.js App Router pages and shared components
-app/globals.css      Site styles and responsive layouts
-lib/events.ts        Event data, categories, and planet mapping
-lib/firebase-client.ts  Optional Firebase client configuration
-public/              Images, planet textures, and other assets
-scripts/             Asset generation utilities
-firestore.rules      Firestore security rules
+app/                           Next.js App Router pages and components
+app/globals.css                Site styles and responsive layouts
+lib/events.ts                  Event data, categories, and planet mapping
+public/                        Images, textures, and homepage assets
+public/technovation-background/  Solar-system homepage assets
+scripts/                       Asset generation utilities
 ```
 
 ## Updating content
 
-Edit `lib/events.ts` to update event descriptions, dates, prizes, rules, and categories. Planet destination metadata is also defined there. The landing journey labels are in `app/page.tsx`.
+- Edit `lib/events.ts` for event descriptions, dates, fees, prizes, rules, and category mappings.
+- Edit `app/page.tsx` for landing journey labels.
+- Edit `app/resources/[slug]/page.tsx` for FAQ and resource content.
+- Edit `app/globals.css` for shared styles.
 
-Global styling lives in `app/globals.css`. Event profiles are rendered by `app/events/[slug]/page.tsx`.
-
-## Registration and Firebase
-
-The current registration links open the official Google Form. The repository also includes a separate Firebase registration wizard and Firestore rules for optional integration. The public registration page currently links to Google Forms.
-
-For Firebase configuration, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and `.env.local.example`. Keep `.env.local` and any private credentials out of Git. Check `git status` before committing environment files.
+The registration buttons currently open the official Google Form. Registration and any fee instructions are handled by the organizers.
 
 ## Stack
 
-Next.js 14, React 18, TypeScript, CSS, and Firebase SDK.
+Next.js 14, React 18, TypeScript, and CSS.
+
+## Design credits
+
+Rishi, Shivansh, and Jatin.
