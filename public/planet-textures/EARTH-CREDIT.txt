@@ -1,0 +1,3 @@
+Earth imagery uses NASA Earth Observatory's Blue Marble: Next Generation base map.
+Source: https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/
+July 2004 global map, resized to 4096 x 2048 and projected in the Earth canvas.
