@@ -76,7 +76,7 @@ export default function PlanetScene({ planet, active, count, destinations, onNav
       <div className="mercury-live-eyebrow"><i /> {planet.event}</div>
       <h1>{planet.name}</h1>
       <p>{planet.description}</p>
-      <Link href={"/events?category=" + encodeURIComponent(planet.category || "")} className="mercury-live-button">EXPLORE EVENTS <span aria-hidden="true">→</span></Link>
+      <Link href={"/events?category=" + encodeURIComponent(planet.category || "")} className="mercury-live-button">{(planet.category || "Events").toUpperCase()} <span aria-hidden="true">→</span></Link>
     </div>
     <div className="mercury-live-stats">
       <div><strong>{String(count).padStart(2, "0")}</strong><span>EVENTS</span></div>
