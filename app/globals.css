@@ -519,3 +519,42 @@ html.planet-journey{scroll-snap-type:y mandatory;}
     box-shadow:0 0 10px var(--planet-accent),0 0 18px rgba(var(--planet-rgb),.65);
   }
 }
+
+/* Illuminated prize amounts */
+.wf-prize-item,.wf-prize-pills b {
+  border-color:rgba(255,193,105,.48);
+  background:linear-gradient(135deg,rgba(255,174,72,.17),rgba(22,19,23,.9));
+  box-shadow:0 0 14px rgba(255,161,61,.19),inset 0 0 12px rgba(255,174,72,.08);
+}
+.wf-prize-item b,.wf-prize-pills b {
+  color:#ffe3b4;
+  text-shadow:0 0 8px rgba(255,181,83,.6),0 0 18px rgba(255,150,44,.25);
+}
+.wf-prize-dot {
+  color:#ffc46d;
+  filter:drop-shadow(0 0 5px #ffad4d);
+}
+.wf-prize-box {
+  border-color:rgba(255,193,105,.42);
+  box-shadow:0 0 22px rgba(255,161,61,.13),inset 0 0 18px rgba(255,174,72,.05);
+}
+
+.wf-prize-item,.wf-prize-pills b {
+  transition:box-shadow .22s ease,border-color .22s ease,background .22s ease,transform .22s ease;
+}
+@media(hover:hover) {
+  .wf-prize-item:hover,.wf-prize-pills b:hover {
+    border-color:#ffc46d;
+    background:linear-gradient(135deg,rgba(255,174,72,.28),rgba(32,22,23,.94));
+    box-shadow:0 0 20px rgba(255,161,61,.48),0 0 38px rgba(255,141,40,.22),inset 0 0 15px rgba(255,174,72,.16);
+    transform:translateY(-2px);
+  }
+  .wf-prize-item:hover b,.wf-prize-pills b:hover {
+    color:#fff0ce;
+    text-shadow:0 0 9px rgba(255,191,99,.85),0 0 20px rgba(255,150,44,.5);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .wf-prize-item,.wf-prize-pills b {transition:none}
+  .wf-prize-item:hover,.wf-prize-pills b:hover {transform:none}
+}

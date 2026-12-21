@@ -1,54 +1,74 @@
-# TECHNOVATION — 3D Solar System Website
+# TECHNOVATION 2027
 
-A Next.js + React Three Fiber starter for an immersive interplanetary event experience.
+A space-themed festival website for Career Point University. Visitors can travel through a planetary journey, browse event categories, and explore event details.
+
+## Features
+
+- Interactive solar-system landing experience with planet navigation
+- Eight planet destinations linked to festival event categories
+- Searchable event browser and individual event profiles
+- Event information including schedules, fees, eligibility, rules, coordinators, and prizes where available
+- Responsive layouts for desktop and mobile
+- Gold glow and hover effects on prize cards
+- Official Google Form links for registration
 
 ## Run locally
 
+Install Node.js 20 or newer and npm, then run
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [http://localhost:3000](http://localhost:3000).
 
-## What's included
+To build and run the production version
 
-- Cinematic TECHNOVATION landing page with Earth-inspired hero visual.
-- Interactive Three.js solar-system scene.
-- Clickable planet destinations and planet selector.
-- Hyperspace transition overlay when switching destinations.
-- Full-screen planet detail experience with procedural 3D terrain.
-- Event detail panels, format/date/status fields and participation CTA.
-- Responsive layouts for desktop and mobile.
+```bash
+npm run build
+npm run start
+```
 
-## Important: replace demo content
+## Main routes
 
-Open `app/page.tsx` and edit the `planets` array near the top. The current event-to-planet mapping is placeholder content. Replace:
-- `event`, `eyebrow`, `description`
-- `date`, `format`
-- `terrain`, `color`, `accent`
-
-The registration button currently displays a placeholder alert. In the modal, replace the `alert(...)` action on the `I WANT TO PARTICIPATE` button with your real registration URL or route.
-
-## Notes for Codex
-
-1. Start by running `npm install` and `npm run dev`.
-2. Keep the persistent solar-system scene and camera/planet navigation model.
-3. Replace procedural sphere materials and terrain with approved Blender GLB/GLTF assets when available.
-4. Implement scroll-progress-driven camera travel and a true velocity-based hyperspace sequence; the current build includes an interactive warp transition when a destination is selected.
-5. Connect real event data, registration forms, analytics and accessibility refinements.
-6. Test performance on mid-range mobile devices. Consider compressed GLB assets, texture atlases, lazy loading and reduced-motion support.
+| Route | Description |
+| --- | --- |
+| `/` | Solar-system journey |
+| `/planets/[slug]` | Planet destination and its event category |
+| `/events` | Event browser |
+| `/events/[slug]` | Individual event profile |
+| `/hackathon` | Grand Hackathon information |
+| `/schedule` | Festival schedule |
+| `/about` | About the festival |
+| `/sponsors` | Sponsors |
+| `/resources/[slug]` | Resource pages, including FAQ |
+| `/register` | Link to the official registration form |
 
 ## Project structure
 
 ```text
-technovation-3d/
-├── app/
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
-├── next.config.mjs
-├── package.json
-├── tsconfig.json
-└── README.md
+app/                 Next.js App Router pages and shared components
+app/globals.css      Site styles and responsive layouts
+lib/events.ts        Event data, categories, and planet mapping
+lib/firebase-client.ts  Optional Firebase client configuration
+public/              Images, planet textures, and other assets
+scripts/             Asset generation utilities
+firestore.rules      Firestore security rules
 ```
+
+## Updating content
+
+Edit `lib/events.ts` to update event descriptions, dates, prizes, rules, and categories. Planet destination metadata is also defined there. The landing journey labels are in `app/page.tsx`.
+
+Global styling lives in `app/globals.css`. Event profiles are rendered by `app/events/[slug]/page.tsx`.
+
+## Registration and Firebase
+
+The current registration links open the official Google Form. The repository also includes a separate Firebase registration wizard and Firestore rules for optional integration. The public registration page currently links to Google Forms.
+
+For Firebase configuration, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md) and `.env.local.example`. Keep `.env.local` and any private credentials out of Git. Check `git status` before committing environment files.
+
+## Stack
+
+Next.js 14, React 18, TypeScript, CSS, and Firebase SDK.
