@@ -17,7 +17,7 @@ export function WireframeHeader() {
 }
 
 export function WireframeFooter() {
-  return <footer className="wf-footer"><Link className="wf-brand" href="/">T<span>·</span> TECHNOVATION</Link><span>Career Point University · TECHNOVATION 2027</span><nav><Link href="/events">Events</Link><Link href="/resources/faq">FAQ</Link></nav></footer>;
+  return <footer className="wf-footer"><span className="wf-designer-credit">Designed by <span>Rishi</span>, <span>Shivansh</span> and <span>Jatin</span></span><span>Career Point University · TECHNOVATION 2027</span><nav><Link href="/events">Events</Link><Link href="/resources/faq">FAQ</Link></nav></footer>;
 }
 
 export function WireframeShell({ children }: { children: React.ReactNode }) {

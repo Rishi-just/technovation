@@ -558,3 +558,20 @@ html.planet-journey{scroll-snap-type:y mandatory;}
   .wf-prize-item,.wf-prize-pills b {transition:none}
   .wf-prize-item:hover,.wf-prize-pills b:hover {transform:none}
 }
+
+.wf-designer-credit {
+  color:#aeb8ca;
+  font:500 11px 'DM Mono',monospace;
+  letter-spacing:.06em;
+  transition:color .22s ease,text-shadow .22s ease;
+}
+.wf-designer-credit span {color:#efbc8d;transition:color .22s ease,text-shadow .22s ease}
+@media(hover:hover) {
+  .wf-designer-credit span:hover {
+    color:#ffe0ba;
+    text-shadow:0 0 8px rgba(255,166,75,.8),0 0 20px rgba(255,145,52,.4);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .wf-designer-credit,.wf-designer-credit span {transition:none}
+}
