@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import PlanetScene from "./components/planet-scene";
 
 import { EventCategory, events, eventSlug } from "../lib/events";
 
@@ -35,7 +36,7 @@ export default function Home() {
   const wheelGestureTimer = useRef<number | undefined>(undefined);
   const wheelGestureActive = useRef(false);
   const progressBar = useRef<HTMLSpanElement>(null);
-  const planetVideoRef = useRef<HTMLVideoElement>(null);
+
   const getStopTop = (index: number) => {
     const chapter = document.querySelectorAll<HTMLElement>(".planet-chapter")[index];
     return chapter ? chapter.getBoundingClientRect().top + window.scrollY : index * window.innerHeight;
@@ -145,11 +146,7 @@ export default function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    if (planetVideoRef.current) {
-      planetVideoRef.current.playbackRate = 0.4;
-    }
-  }, [selected]);
+
 
   return (
     <main className={`site-shell ${selected === "sun" ? "sun-active" : ""}`}>
@@ -157,26 +154,13 @@ export default function Home() {
       <div className="journey-progress"><span ref={progressBar} /></div>
       <div className="journey-brand" onClick={() => goToPlanet("earth")}>T<span>·</span> TECHNOVATION</div>
       <div className="journey-counter">{String(journeyPlanets.findIndex(p => p.id === selected) + 1).padStart(2, "0")} <i>/</i> 09</div>
-      <div className={`journey-canvas planet-video-scene planet-video-${selected}`} aria-hidden="true">
-        {selected === "mercury" && <div className="mercury-image-scene" />}
-        {selected === "venus" && <div className="venus-image-scene" />}
-        {selected === "earth" && <div className="earth-image-scene" />}
-        {selected === "mars" && <div className="mars-image-scene" />}
-        {selected === "jupiter" && <div className="jupiter-image-scene" />}
-        {selected === "saturn" && <div className="saturn-image-scene" />}
-        {selected === "uranus" && <div className="uranus-image-scene" />}
-        {selected === "neptune" && <div className="neptune-image-scene" />}
-        {selected !== "sun" && selected !== "mercury" && selected !== "venus" && selected !== "earth" && selected !== "mars" && selected !== "jupiter" && selected !== "saturn" && selected !== "uranus" && selected !== "neptune" && <video key={selected} ref={planetVideoRef} className="planet-scene-video" src={`/videos/planets/${selected}.mp4`} autoPlay muted loop playsInline preload="auto" onError={event => { event.currentTarget.style.display = "none"; }} />}
-      </div>
+      <div className={`journey-canvas planet-video-scene planet-video-${selected}`} aria-hidden="true" />
       <div className="journey-vignette" />
-      {selected !== "sun" && (() => {
-        const planet = planets.find(p => p.id === selected);
-        const event = events.find(e => e.category === planet?.category);
-        return event ? <div className="planet-action-frame">
-          <span className="planet-event-count" aria-label={` ${events.filter(item => item.category === planet?.category).length} events`}>{String(events.filter(item => item.category === planet?.category).length).padStart(2, "0")}</span>
-          <Link className="planet-action-button" href={`/events/${eventSlug(event.title)}`}>EXPLORE EVENTS <span aria-hidden="true">→</span></Link>
-        </div> : null;
-      })()}
+      {planets.filter(planet => planet.id === selected).map(planet =>
+        <PlanetScene key={planet.id} planet={planet}
+          count={events.filter(event => event.category === planet.category).length}
+          destinations={journeyPlanets} onNavigate={goToPlanet} />
+      )}
       <div className="journey-scenes">
         <section className="planet-chapter homepage-chapter" aria-label="TECHNOVATION home">
           {selected === "sun" && <iframe ref={homeFrame} title="TECHNOVATION solar system homepage" src="/technovation-background/index.html" />}
