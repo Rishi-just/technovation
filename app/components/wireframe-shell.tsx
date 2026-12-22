@@ -9,7 +9,7 @@ const REGISTRATION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSei1FdEDtHm3D
 
 export function WireframeHeader() {
   return <header className="wf-header">
-    <Link className="wf-brand" href="/">T<span>·</span> TECHNOVATION</Link>
+    <Link className="wf-brand" href="/"><img className="wf-brand-mark" src="/images/career-point-university.svg" alt="Career Point University" /><span>·</span> TECHNOVATION</Link>
     <nav className="wf-desktop-nav" aria-label="Main navigation">{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
     <a className="wf-register-link" href={REGISTRATION_URL} target="_blank" rel="noopener noreferrer">Register <span>↗</span></a>
     <details className="wf-mobile-menu"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}<a className="wf-text-button" href={REGISTRATION_URL} target="_blank" rel="noopener noreferrer">Register <span>↗</span></a></nav></details>
