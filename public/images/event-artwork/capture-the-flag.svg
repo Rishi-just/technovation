@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 410" fill="none">
+  <defs>
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientTransform="matrix(0 172 -220 0 260 198)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3C9DF0" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#3C9DF0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hood" x1="105" x2="410" y1="80" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#294B88"/>
+      <stop offset="1" stop-color="#10264F"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="150" x2="372" y1="206" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9AC3EC"/>
+      <stop offset="1" stop-color="#6E9CCF"/>
+    </linearGradient>
+    <filter id="shadow" x="35" y="32" width="450" height="354" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10"/>
+      <feOffset dy="12"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <ellipse cx="260" cy="202" rx="216" ry="166" fill="url(#aura)"/>
+  <g filter="url(#shadow)">
+    <path d="M87 349v-70c0-40 24-67 58-77l40-12h150l40 12c34 10 58 37 58 77v70H87Z" fill="url(#hood)"/>
+    <path d="M167 205c-8-19-12-40-12-61 0-63 45-111 105-111s105 48 105 111c0 21-4 42-12 61l-23 32H190l-23-32Z" fill="#183768"/>
+    <path d="M185 174c-7-12-10-25-10-40 0-47 35-84 85-84s85 37 85 84c0 15-3 28-10 40l-20 25H205l-20-25Z" fill="#8FB5DF"/>
+    <path d="M190 122c11 0 21 7 32 13 6 3 9 8 6 13-3 5-9 6-15 3-12-6-22-12-27-19-3-4-1-9 4-10Z" fill="#203F78"/>
+    <path d="M330 122c-11 0-21 7-32 13-6 3-9 8-6 13 3 5 9 6 15 3 12-6 22-12 27-19 3-4 1-9-4-10Z" fill="#203F78"/>
+    <path d="M197 127c8 3 16 8 23 11m103-11c-8 3-16 8-23 11" stroke="#B7D8F4" stroke-linecap="round" stroke-opacity=".72" stroke-width="3"/>
+    <path d="M69 190h382l-24 148H93L69 190Z" fill="url(#screen)" stroke="#1D3C72" stroke-linejoin="round" stroke-width="10"/>
+    <path d="M94 339h332l44 18c8 3 6 15-3 15H53c-9 0-11-12-3-15l44-18Z" fill="#142D5E"/>
+    <circle cx="260" cy="262" r="38" fill="#24477F"/>
+    <path d="M147 210h226" stroke="#D3E7FA" stroke-opacity=".42" stroke-linecap="round" stroke-width="3"/>
+  </g>
+</svg>

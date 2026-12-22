@@ -10,6 +10,13 @@ const eventArtwork: Record<string, string> = {
   "Data Tycoon (Business Analytics & Data Visualization)": "/images/event-artwork/data-tycoon.png",
   "Robotic Innovation Challenge": "/images/event-artwork/robotic-innovation.png",
   "Bug Hunt & Code Auditor": "/images/event-artwork/bug-hunt-code-auditor.svg",
+  "Art of Expression Workshop with Exhibition-cum-Sale": "/images/event-artwork/art-of-expression.svg",
+  "Capture the Flag (Cyber Security & Blockchain)": "/images/event-artwork/capture-the-flag.svg",
+  "E-Sports Tournament": "/images/event-artwork/e-sports-tournament.svg",
+  "Global Mathematics Challenge": "/images/event-artwork/global-mathematics-challenge.svg",
+  "Science Quiz": "/images/event-artwork/science-quiz.svg",
+  "Pitch Perfect 2027": "/images/event-artwork/pitch-perfect-2027.svg",
+  "Hands-on Work Expo – Sports Taping & Cupping": "/images/event-artwork/hands-on-work-expo.svg",
   "Space Tech Exhibition": "/images/event-artwork/space-tech-exhibition.svg",
   "CineCraft 360 – Spot the Vision, Edit the Magic": "/images/event-artwork/cinecraft-360.svg",
   "Rangmanch 2027": "/images/event-artwork/rangmanch-2027.svg",
@@ -109,7 +116,8 @@ export default function EventDetailPage({ params }: { params: { slug: string } }
   const fees = [event.individualFee && `Individual: ${event.individualFee}`, event.teamFee && `Team: ${event.teamFee}`].filter(Boolean).join(" · ") || "To be announced";
   const prizeItems = event.prizes ? event.prizes.split(" · ").map(item => item.trim()).filter(Boolean) : [];
   const coordinatorEmails = event.coordinatorEmail ? event.coordinatorEmail.split(";").map(e => e.trim()).filter(Boolean) : [];
-  return <WireframeShell><main className="wf-content">
+  const coordinatorNames = event.coordinator ? event.coordinator.split(/\s*;\s*|\s+&\s+/).map(name => name.trim()).filter(Boolean) : [];
+  return <WireframeShell><main className="wf-content wf-event-page">
     <Link className="wf-back-link" href={`/events?category=${encodeURIComponent(event.category)}`}>← Back to {event.category}</Link>
     <section className={`wf-detail-hero ${event.category === "Technical Events" ? "ember" : "ice"}`}>{!artwork && <><span className="wf-orbit wf-orbit-one"/><span className="wf-orbit wf-orbit-two"/></>}<div><Eyebrow>{event.category} · EVENT PROFILE</Eyebrow><h1>{event.title}</h1><p>{event.summary || "Event information will be added as organizers confirm it."}</p></div>{artwork ? <img className={`wf-event-art ${event.title === "Robotic Innovation Challenge" ? "wf-robotics-art" : event.title === "Rangmanch 2027" ? "wf-rangmanch-art" : event.title === "One Nation One Election" ? "wf-one-nation-art" : ""}`} src={artwork} alt={`${event.title} artwork`} /> : <span className="wf-detail-planet"/>}</section>
     <div className="wf-detail-layout"><section className="wf-detail-main">
@@ -144,7 +152,7 @@ export default function EventDetailPage({ params }: { params: { slug: string } }
         </details>
       )}
       <a className="wf-primary-button" href={REGISTRATION_URL} target="_blank" rel="noopener noreferrer">Register <span>↗</span></a>
-    </section><aside className="wf-detail-aside"><Eyebrow>AT A GLANCE</Eyebrow><h2>{event.title}</h2><p>{[event.category, event.level, event.mode].filter(Boolean).join(" · ")}</p>{event.teamSize && <div className="wf-coordinator"><span>TEAM SIZE</span><b>{event.teamSize}</b></div>}{event.coordinator && <div className="wf-coordinator"><span>FACULTY COORDINATOR</span><b>{event.coordinator}</b>{coordinatorEmails.length > 0 && <div className="wf-email-row">{coordinatorEmails.map(email => <a key={email} className="wf-email-link" href={`mailto:${email}`}>{email}</a>)}</div>}</div>}{prizeItems.length > 0 && <div className="wf-prize-box"><span>PRIZES & AWARDS</span><div className="wf-prize-pills">{prizeItems.map((item, idx) => <b key={idx}>{item}</b>)}</div></div>}<p className="wf-data-note">Only details included in the current event plan are shown. Other information will appear when confirmed.</p></aside></div>
+    </section><aside className="wf-detail-aside"><Eyebrow>AT A GLANCE</Eyebrow><h2>{event.title}</h2><p>{[event.category, event.level, event.mode].filter(Boolean).join(" · ")}</p>{event.teamSize && <div className="wf-coordinator"><span>TEAM SIZE</span><b>{event.teamSize}</b></div>}{event.coordinator && <div className="wf-coordinator"><span>FACULTY COORDINATOR</span>{event.coordinatorPhones ? <div className="wf-coordinator-phones">{coordinatorNames.map(name => <div key={name}><b>{name}</b>{event.coordinatorPhones?.[name] && <a href={`tel:${event.coordinatorPhones[name]}`}>{event.coordinatorPhones[name]}</a>}</div>)}</div> : <b>{event.coordinator}</b>}{coordinatorEmails.length > 0 && <div className="wf-email-row">{coordinatorEmails.map(email => <a key={email} className="wf-email-link" href={`mailto:${email}`}>{email}</a>)}</div>}</div>}{prizeItems.length > 0 && <div className="wf-prize-box"><span>PRIZES & AWARDS</span><div className="wf-prize-pills">{prizeItems.map((item, idx) => <b key={idx}>{item}</b>)}</div></div>}<p className="wf-data-note">Only details included in the current event plan are shown. Other information will appear when confirmed.</p></aside></div>
     {related.length > 0 && <section className="wf-related"><Eyebrow>MORE IN {event.category.toUpperCase()}</Eyebrow><div className="wf-event-grid">{related.map(item => <Link key={item.title} className="wf-event-card" href={`/events/${eventSlug(item.title)}`}><span className="wf-card-index">{item.category}</span><h3>{item.title}</h3><p>{item.summary || "Details to be announced."}</p><span className="wf-card-link">EXPLORE EVENT <b>↗</b></span></Link>)}</div></section>}
   </main></WireframeShell>;
 }

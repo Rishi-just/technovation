@@ -41,6 +41,7 @@ export type EventItem = {
   summary?: string;
   coordinator?: string;
   coordinatorEmail?: string;
+  coordinatorPhones?: Record<string, string>;
   level?: string;
   mode?: string;
   date?: string;
@@ -72,6 +73,7 @@ export const events: EventItem[] = [
     category: "Technical Events",
     summary: "One-day national working-model and software project exhibition showcasing AI, IoT, embedded systems, and non-IoT hardware innovations.",
     coordinator: "Dr. Awanit Kumar; Dr. Rohit Maheshwari; Dr. Akshay Joshi",
+    coordinatorPhones: { "Dr. Awanit Kumar": "8955602345" },
     coordinatorEmail: "awanit.kumar@cpur.edu.in",
     level: "National",
     mode: "Offline",
@@ -127,6 +129,7 @@ export const events: EventItem[] = [
     category: "Technical Events",
     summary: "A 24-hour national team hackathon across six domain tracks with mentoring checkpoints and a ₹21,000 combined prize pool.",
     coordinator: "Mr. Deepak Mahawar",
+    coordinatorPhones: { "Mr. Deepak Mahawar": "9829551944" },
     coordinatorEmail: "deepak.mahawar@cpur.edu.in",
     level: "National",
     mode: "Offline",
@@ -136,7 +139,7 @@ export const events: EventItem[] = [
     teamSize: "2–4 members per team",
     eligibility: "Currently enrolled UG, PG & PhD students from recognised institutions",
     teamFee: "₹500",
-    prizes: "1st ₹10,000 · 2nd ₹5,000 (Total ₹15,000)",
+    prizes: "1st ₹10,000 · 2nd ₹5,000",
     rounds: "Round 0: Abstract shortlisting · Round 1: 24-hr build with 3 checkpoints · Round 2: Pitching · Round 3: Grand finale.",
     rules: [
       "All code and design work must be created during the hackathon in a fresh repository started at kickoff.",
@@ -153,6 +156,7 @@ export const events: EventItem[] = [
     category: "Technical Events",
     summary: "Three-round debugging, vulnerability auditing, and code optimization competition testing practical software quality skills.",
     coordinator: "Dr. Parveen Goyal; Dr. Abid Hussain",
+    coordinatorPhones: { "Dr. Parveen Goyal": "9588818515", "Dr. Abid Hussain": "8619097419" },
     coordinatorEmail: "parveen.goyal@cpur.edu.in; abid.hussain@cpur.edu.in",
     level: "National",
     mode: "Offline",
@@ -178,6 +182,7 @@ export const events: EventItem[] = [
     category: "Technical Events",
     summary: "Live CTFd cybersecurity competition spanning web security, cryptography, digital forensics, reverse engineering, and blockchain.",
     coordinator: "Ms. Shalini Chawla",
+    coordinatorPhones: { "Ms. Shalini Chawla": "7014593705" },
     coordinatorEmail: "shalini.chawla@cpur.edu.in",
     level: "National",
     mode: "Offline",
@@ -213,7 +218,7 @@ export const events: EventItem[] = [
     teamSize: "1–5 members per team",
     eligibility: "School, UG & PG students across India",
     teamFee: "₹500",
-    prizes: "Exhibition only (No prize; certificates for all)",
+    prizes: "Exhibition only · Certificates for all",
     rounds: "Registration & setup, formal inauguration, exhibition display & visitor interaction, and interactive space learning activities.",
     rules: [
       "Open to school, UG, and PG students (1–5 members per team; optional faculty mentor).",
@@ -230,6 +235,7 @@ export const events: EventItem[] = [
     category: "Cultural Events",
     summary: "On-campus 30–40 second vertical reel shooting and editing contest blending tech storytelling with cinematic transitions.",
     coordinator: "Ms. Mannu Soni",
+    coordinatorPhones: { "Ms. Mannu Soni": "8003533934" },
     coordinatorEmail: "manu.soni@cpur.edu.in",
     level: "Open",
     mode: "Hybrid",
@@ -290,7 +296,7 @@ export const events: EventItem[] = [
     teamSize: "Individual",
     eligibility: "Open to students interested in fine arts, clay art, and creative crafts",
     individualFee: "Free (No registration fee)",
-    prizes: "Certificates only (Converted to Exhibition)",
+    prizes: "Exhibition · Certificates only",
     rounds: "Workshop (10:00 AM–2:00 PM) & Exhibition-cum-Sale (10:00 AM–3:00 PM) on 8–9 January 2027.",
     rules: [
       "Free entry with no registration fee.",
@@ -358,6 +364,7 @@ export const events: EventItem[] = [
     category: "Sports & Entertainment Events",
     summary: "Fast-paced 30-minute rolling puzzle game where 20 teams rotate across logic, number, and picture stations to unlock a secret password.",
     coordinator: "Mr. Prashant Gupta",
+    coordinatorPhones: { "Mr. Prashant Gupta": "7355749774" },
     coordinatorEmail: "prashant.gupta@cpur.edu.in",
     level: "Intra-university",
     mode: "Offline",
@@ -409,6 +416,7 @@ export const events: EventItem[] = [
     category: "Sports & Entertainment Events",
     summary: "Live moderated social deduction game of secret roles, timed debate, observation, and strategic voting.",
     coordinator: "Dr. Tanay Bhardwaj",
+    coordinatorPhones: { "Dr. Tanay Bhardwaj": "8079073905" },
     coordinatorEmail: "tanay.bhardwaj@cpur.edu.in",
     level: "Intra-university",
     mode: "Offline",
@@ -435,6 +443,7 @@ export const events: EventItem[] = [
     category: "Academic Events",
     summary: "Mathematics festival featuring a multi-round math quiz, Real-World Mathathon modeling challenge, and Innovation Expo.",
     coordinator: "Dr. Hemlata Saxena",
+    coordinatorPhones: { "Dr. Hemlata Saxena": "9460567567" },
     coordinatorEmail: "hemlata.saxena@cpur.edu.in",
     level: "Intra-university",
     mode: "Online",
@@ -468,7 +477,7 @@ export const events: EventItem[] = [
     teamSize: "Team of 5",
     eligibility: "Open to all: coaching students (primary target), school and college students from any institution",
     individualFee: "Free (No registration fee)",
-    prizes: "1st ₹3,000 · 2nd ₹2,000 · Trophies/Medals (1st–3rd) · E-certificates for all",
+    prizes: "1st ₹3,000 · 2nd ₹2,000 · Trophies/Medals for 1st–3rd · E-certificates for all",
     rounds: "Round 1 – Prelims (30 min, 10:30–11:00 AM): Online MCQ test · Round 2 – Buzzer Finale (45 min, 11:15 AM–12:00 PM): Top 5 teams in rapid fire & buzzer questions.",
     rules: [
       "Participants must join the online quiz link 15 minutes before the scheduled start (10:00 AM joining & briefing).",
@@ -485,6 +494,7 @@ export const events: EventItem[] = [
     category: "Entrepreneurship & Business Events",
     summary: "Single-round analytics case and dashboard contest where participants clean messy business data and pitch insights in Excel or Power BI.",
     coordinator: "Dr. Neelima Modi",
+    coordinatorPhones: { "Dr. Neelima Modi": "9001661598" },
     coordinatorEmail: "neelima.modil@cpur.edu.in",
     level: "National",
     mode: "Offline",
@@ -494,7 +504,7 @@ export const events: EventItem[] = [
     teamSize: "Individual",
     eligibility: "School & College/University students from any stream (Excel / Power BI skills required)",
     individualFee: "₹125 per student",
-    prizes: "1st ₹1,500 · 2nd ₹700 (per category) · Trophies & Certificates",
+    prizes: "1st ₹1,500 · 2nd ₹700 per category · Trophies & Certificates",
     rounds: "Workshop & dataset release (10:00–11:15 AM) · 90-min Challenge (11:15 AM–12:45 PM) · Top 10 Finalist Presentations (5 min + 2 min Q&A).",
     rules: [
       "Individual participation only; every participant receives the same dataset simultaneously.",
@@ -510,6 +520,7 @@ export const events: EventItem[] = [
     category: "Entrepreneurship & Business Events",
     summary: "National startup pitch competition where teams with a working prototype, MVP, or PoC present before founders and investors.",
     coordinator: "Dr. Shubhangi Rajawat; Dr. Richa Gulati; Dr. Jyoti Kumari",
+    coordinatorPhones: { "Dr. Shubhangi Rajawat": "7568674240", "Dr. Richa Gulati": "7803893133", "Dr. Jyoti Kumari": "8218265820" },
     coordinatorEmail: "shubhangi.rajawat@cpur.edu.in; richa.gulati@cpur.edu.in",
     level: "National",
     mode: "Hybrid",
@@ -536,6 +547,7 @@ export const events: EventItem[] = [
     category: "Workshops & Training",
     summary: "Two-day hands-on physiotherapy skill expo covering Sports Taping & Cupping Skills plus a 3-phase competency contest.",
     coordinator: "Dr. Pushpendra Yaduvanshi",
+    coordinatorPhones: { "Dr. Pushpendra Yaduvanshi": "9460745675" },
     coordinatorEmail: "pushpendra.yaduvanshi@cpur.edu.in",
     level: "Open (all universities & colleges)",
     mode: "Offline",
@@ -561,6 +573,7 @@ export const events: EventItem[] = [
     category: "Management & Leadership Events",
     summary: "Online international competition challenging law students to draft enforceable legislation on AI governance, data privacy, and IP.",
     coordinator: "Mr. Harsh Tripathi",
+    coordinatorPhones: { "Mr. Harsh Tripathi": "9046432410" },
     coordinatorEmail: "harsh.tripathi@cpur.edu.in",
     level: "International",
     mode: "Online",
@@ -596,7 +609,7 @@ export const events: EventItem[] = [
     teamSize: "Individual participant",
     eligibility: "Class 12, BA LL.B., BBA LL.B., LL.B., and non-law (Arts & Humanities) students",
     individualFee: "₹300",
-    prizes: "Best Parliamentarian ₹3,000 · Best Legal Researcher ₹1,000 · Best Minister (Ruling Party) ₹1,000 · Best Minister (Opposition) ₹1,000 · Certificates for all",
+    prizes: "Best Parliamentarian ₹3,000 · Best Legal Researcher ₹1,000 · Best Minister of the Ruling Party ₹1,000 · Best Minister of the Opposition ₹1,000 · Certificates for all",
     rounds: "Opening Statement, Government's Arguments, Opposition's Arguments, Parliamentary Discussion, and Rebuttal Round (Question Hour, Zero Hour & Bill Amendments).",
     rules: [
       "Individual participation; students perform assigned Lok Sabha roles including Speaker, Prime Minister, Leader of Opposition, Cabinet Ministers, and Members of Parliament.",
