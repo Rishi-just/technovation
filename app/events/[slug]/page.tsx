@@ -1,33 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eventSlug, events, findEvent } from "../../../lib/events";
+import { eventArtwork, eventSlug, events, findEvent } from "../../../lib/events";
 import { Eyebrow, WireframeShell } from "../../components/wireframe-shell";
 
-const eventArtwork: Record<string, string> = {
-  "Project Expo": "/images/event-artwork/project-expo.png",
-  "Grand Hackathon": "/images/event-artwork/grand-hackathon.svg",
-  "Data Tycoon (Business Analytics & Data Visualization)": "/images/event-artwork/data-tycoon.png",
-  "Robotic Innovation Challenge": "/images/event-artwork/robotic-innovation.png",
-  "Bug Hunt & Code Auditor": "/images/event-artwork/bug-hunt-code-auditor.svg",
-  "Workshop on Innovative Techniques of Arts: Clay Art Competition (“Art of Expression Workshop” with Exhibition-cum-Sale)": "/images/event-artwork/art-of-expression.svg",
-  "Capture the Flag (Cyber Security & Blockchain)": "/images/event-artwork/capture-the-flag.svg",
-  "E-Sports Tournament": "/images/event-artwork/e-sports-tournament.svg",
-  "Global Mathematics Challenge": "/images/event-artwork/global-mathematics-challenge.svg",
-  "Science Quiz": "/images/event-artwork/science-quiz.svg",
-  "Pitch Perfect 2027": "/images/event-artwork/pitch-perfect-2027.svg",
-  "Hands-on Work Expo – Sports Taping & Cupping": "/images/event-artwork/hands-on-work-expo.svg",
-  "Space Tech Exhibition": "/images/event-artwork/space-tech-exhibition.svg",
-  "CineCraft 360 – Spot the Vision, Edit the Magic": "/images/event-artwork/cinecraft-360.svg",
-  "Rangmanch 2027": "/images/event-artwork/rangmanch-2027.svg",
-  "Farm King": "/images/event-artwork/farm-king.svg",
-  "Escape Room (City Escape)": "/images/event-artwork/escape-room-city-escape.svg",
-  "BGMI Air Battleship": "/images/event-artwork/bgmi-air-battleship.svg",
-  "Technovation Mafia": "/images/event-artwork/technovation-mafia.svg",
-  "1st Career Point University Legislative Drafting Competition": "/images/event-artwork/legislative-drafting.svg",
-  "Mock Parliament": "/images/event-artwork/mock-parliament.svg",
-  "One Nation One Election": "/images/event-artwork/one-nation-one-election.png",
-};
 const REGISTRATION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSei1FdEDtHm3D1pI7NWT1mhGGAXCu6kqyjizEc1Nxt9FpYwWQ/viewform";
 
 function getTrackIcon(track: string) {

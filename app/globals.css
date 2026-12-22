@@ -733,6 +733,19 @@ html.planet-journey{scroll-snap-type:y mandatory;}
   box-shadow:inset 0 1px rgba(220,234,255,.035),0 8px 24px rgba(14,37,71,.09);
   transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
 }
+.wf-events-page .wf-event-card.has-art {overflow:hidden;isolation:isolate}
+.wf-events-page .wf-card-copy {position:relative;z-index:1;width:61%;min-width:0;display:flex;flex:1;flex-direction:column}
+.wf-events-page .wf-card-art {
+  position:absolute;z-index:0;right:-2%;top:50%;width:42%;height:88%;transform:translateY(-50%);
+  object-fit:contain;opacity:.72;pointer-events:none;filter:saturate(.9) brightness(.96);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);
+  mask-image:linear-gradient(to right,transparent,#000 12%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+.wf-events-page .wf-event-card.has-art::after {
+  content:"";position:absolute;z-index:0;right:0;top:0;bottom:0;width:44%;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,13,24,.38),transparent 72%);
+}
 .wf-events-page .wf-event-card:hover {
   transform:translateY(-3px);
   border-color:rgba(123,173,231,.68);
@@ -754,6 +767,8 @@ html.planet-journey{scroll-snap-type:y mandatory;}
   .wf-events-page .wf-event-tools {gap:12px}
   .wf-events-page .wf-category-tabs button {min-height:35px}
   .wf-events-page .wf-event-card {min-height:170px;padding:18px 16px 14px}
+  .wf-events-page .wf-card-copy {width:62%}
+  .wf-events-page .wf-card-art {right:-4%;width:42%;height:78%}
 }
 @media(prefers-reduced-motion:reduce) {
   .wf-events-page .wf-page-intro h1 {animation:none;background-position:0 0}
