@@ -58,13 +58,13 @@ export type EventItem = {
   tracks?: string[];
 };
 
-export const hackathonTracks = [
-  { name: "AgriTech", coordinator: "Dr. Manish Kumar" },
+export const hackathonTracks: { name: string; coordinator: string; phone?: string }[] = [
+  { name: "AgriTech", coordinator: "Dr. Manish Kumar", phone: "8299749843" },
   { name: "HealthTech", coordinator: "Dr. Shelly Singh & Mr. Bhupendra" },
   { name: "FinTech", coordinator: "Ms. Pratima Rawat" },
   { name: "Renewable Energy", coordinator: "Dr. Deepak Gautam" },
   { name: "EdTech", coordinator: "Dr. Ashwin Patwa & Tanvi Thakur" },
-  { name: "BioTech", coordinator: "Dr. Gunnjeet Kaur" },
+  { name: "BioTech", coordinator: "Dr. Gunnjeet Kaur", phone: "9929315330" },
 ] as const;
 
 export const events: EventItem[] = [
@@ -209,6 +209,7 @@ export const events: EventItem[] = [
     category: "Technical Events",
     summary: "National space science exhibition featuring static rocket, satellite, ISRO mission, and Nine-Planet Exploration models.",
     coordinator: "Dr. Priya Agarwal; Dr. K. K. Soni; Dr. Bhavesh Kumar Dadhich; Ms. Shreya Sharma",
+    coordinatorPhones: { "Dr. Priya Agarwal": "9571405053" },
     coordinatorEmail: "kk.soni@cpur.edu.in; priya.agarwal@cpur.edu.in",
     level: "National",
     mode: "Offline",
@@ -340,6 +341,7 @@ export const events: EventItem[] = [
     category: "Sports & Entertainment Events",
     summary: "Gamified agri-skill competition combining hands-on seed, soil, tool, and pest stations with a virtual-budget 'Run the Farm' finale.",
     coordinator: "Dr. Mahaveer Suman; Mr. Rohitashv Nagar",
+    coordinatorPhones: { "Dr. Mahaveer Suman": "8413031306" },
     coordinatorEmail: "mahaveer.suman@cpur.edu.in; rohitashv.nagar@cpur.edu.in",
     level: "National",
     mode: "Offline",
