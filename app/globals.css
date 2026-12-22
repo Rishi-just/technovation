@@ -575,3 +575,75 @@ html.planet-journey{scroll-snap-type:y mandatory;}
 @media(prefers-reduced-motion:reduce) {
   .wf-designer-credit,.wf-designer-credit span {transition:none}
 }
+
+/* Artwork for event profiles */
+.wf-detail-hero:has(.wf-event-art) {
+  isolation:isolate;
+  background:linear-gradient(112deg,#181116 0%,#10131c 58%,#090d17 100%);
+}
+.wf-detail-hero:has(.wf-event-art)::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 80% 62%,rgba(205,133,74,.18),transparent 42%);
+}
+.wf-detail-hero:has(.wf-robotics-art)::before {
+  background:radial-gradient(ellipse at 78% 51%,rgba(48,130,209,.24),transparent 38%),
+    radial-gradient(ellipse at 88% 72%,rgba(52,87,151,.14),transparent 33%);
+}
+.wf-detail-hero:has(.wf-event-art)>div {width:min(53%,580px)}
+.wf-event-art {
+  position:absolute;z-index:1;right:2%;top:50%;transform:translateY(-50%);
+  width:43%;height:88%;max-width:470px;object-fit:contain;pointer-events:none;
+  filter:saturate(.9) brightness(.96);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),
+    linear-gradient(to bottom,transparent,#000 5%,#000 94%,transparent);
+  mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),
+    linear-gradient(to bottom,transparent,#000 5%,#000 94%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect;
+}
+@media(min-width:651px) {
+  .wf-detail-hero:has(.wf-event-art) h1 {font-size:clamp(34px,4.8vw,64px)}
+}
+@media(max-width:650px) {
+  .wf-detail-hero:has(.wf-event-art) {
+    display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:0;
+  }
+  .wf-detail-hero:has(.wf-event-art)>div {width:100%;padding:0}
+  .wf-event-art {
+    position:relative;right:auto;top:auto;transform:none;
+    width:min(100%,360px);height:min(42vh,300px);align-self:center;
+  }
+  .wf-detail-hero:has(.wf-event-art)::before {
+    background:radial-gradient(ellipse at 50% 78%,rgba(108,91,123,.18),transparent 46%);
+  }
+  .wf-detail-hero:has(.wf-robotics-art)::before {
+    background:radial-gradient(ellipse at 50% 78%,rgba(48,130,209,.22),transparent 46%);
+  }
+}
+
+.wf-detail-hero:has(.wf-rangmanch-art)::before {
+  background:radial-gradient(ellipse at 79% 55%,rgba(225,169,93,.55),transparent 43%);
+}
+.wf-detail-hero:has(.wf-one-nation-art)::before {
+  background:radial-gradient(ellipse at 78% 40%,rgba(244,137,43,.24),transparent 39%),
+    radial-gradient(ellipse at 82% 74%,rgba(19,128,75,.19),transparent 40%);
+}
+.wf-one-nation-art {filter:drop-shadow(0 18px 28px rgba(0,0,0,.3));}
+.wf-detail-hero:has(.wf-event-art[src$="data-tycoon.png"])::before {
+  background:radial-gradient(ellipse at 79% 42%,rgba(23,158,224,.25),transparent 39%),
+    radial-gradient(ellipse at 85% 74%,rgba(215,47,187,.13),transparent 37%);
+}
+.wf-event-art[src$="data-tycoon.png"] {filter:drop-shadow(0 18px 28px rgba(2,13,31,.3));}
+@media(max-width:650px) {
+  .wf-detail-hero:has(.wf-rangmanch-art)::before {
+    background:radial-gradient(ellipse at 50% 77%,rgba(225,169,93,.46),transparent 47%);
+  }
+  .wf-detail-hero:has(.wf-one-nation-art)::before {
+    background:radial-gradient(ellipse at 50% 80%,rgba(244,137,43,.2),transparent 42%),
+      radial-gradient(ellipse at 50% 88%,rgba(19,128,75,.16),transparent 42%);
+  }
+  .wf-detail-hero:has(.wf-event-art[src$="data-tycoon.png"])::before {
+    background:radial-gradient(ellipse at 50% 80%,rgba(23,158,224,.23),transparent 43%),
+      radial-gradient(ellipse at 50% 90%,rgba(215,47,187,.12),transparent 40%);
+  }
+}

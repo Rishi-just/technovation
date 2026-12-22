@@ -4,6 +4,23 @@ import { notFound } from "next/navigation";
 import { eventSlug, events, findEvent } from "../../../lib/events";
 import { Eyebrow, WireframeShell } from "../../components/wireframe-shell";
 
+const eventArtwork: Record<string, string> = {
+  "Project Expo": "/images/event-artwork/project-expo.png",
+  "Grand Hackathon": "/images/event-artwork/grand-hackathon.svg",
+  "Data Tycoon (Business Analytics & Data Visualization)": "/images/event-artwork/data-tycoon.png",
+  "Robotic Innovation Challenge": "/images/event-artwork/robotic-innovation.png",
+  "Bug Hunt & Code Auditor": "/images/event-artwork/bug-hunt-code-auditor.svg",
+  "Space Tech Exhibition": "/images/event-artwork/space-tech-exhibition.svg",
+  "CineCraft 360 – Spot the Vision, Edit the Magic": "/images/event-artwork/cinecraft-360.svg",
+  "Rangmanch 2027": "/images/event-artwork/rangmanch-2027.svg",
+  "Farm King": "/images/event-artwork/farm-king.svg",
+  "Escape Room (City Escape)": "/images/event-artwork/escape-room-city-escape.svg",
+  "BGMI Air Battleship": "/images/event-artwork/bgmi-air-battleship.svg",
+  "Technovation Mafia": "/images/event-artwork/technovation-mafia.svg",
+  "1st Career Point University Legislative Drafting Competition": "/images/event-artwork/legislative-drafting.svg",
+  "Mock Parliament": "/images/event-artwork/mock-parliament.svg",
+  "One Nation One Election": "/images/event-artwork/one-nation-one-election.png",
+};
 const REGISTRATION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSei1FdEDtHm3D1pI7NWT1mhGGAXCu6kqyjizEc1Nxt9FpYwWQ/viewform";
 
 function getTrackIcon(track: string) {
@@ -87,13 +104,14 @@ export default function EventDetailPage({ params }: { params: { slug: string } }
   const event = findEvent(params.slug);
   if (!event) notFound();
   const related = events.filter(item => item.category === event.category && item.title !== event.title).slice(0, 3);
+  const artwork = eventArtwork[event.title];
   const schedule = [event.date, event.time, event.venue].filter(Boolean).join(" · ") || "To be announced";
   const fees = [event.individualFee && `Individual: ${event.individualFee}`, event.teamFee && `Team: ${event.teamFee}`].filter(Boolean).join(" · ") || "To be announced";
   const prizeItems = event.prizes ? event.prizes.split(" · ").map(item => item.trim()).filter(Boolean) : [];
   const coordinatorEmails = event.coordinatorEmail ? event.coordinatorEmail.split(";").map(e => e.trim()).filter(Boolean) : [];
   return <WireframeShell><main className="wf-content">
     <Link className="wf-back-link" href={`/events?category=${encodeURIComponent(event.category)}`}>← Back to {event.category}</Link>
-    <section className={`wf-detail-hero ${event.category === "Technical Events" ? "ember" : "ice"}`}><span className="wf-orbit wf-orbit-one"/><span className="wf-orbit wf-orbit-two"/><div><Eyebrow>{event.category} · EVENT PROFILE</Eyebrow><h1>{event.title}</h1><p>{event.summary || "Event information will be added as organizers confirm it."}</p></div><span className="wf-detail-planet"/></section>
+    <section className={`wf-detail-hero ${event.category === "Technical Events" ? "ember" : "ice"}`}>{!artwork && <><span className="wf-orbit wf-orbit-one"/><span className="wf-orbit wf-orbit-two"/></>}<div><Eyebrow>{event.category} · EVENT PROFILE</Eyebrow><h1>{event.title}</h1><p>{event.summary || "Event information will be added as organizers confirm it."}</p></div>{artwork ? <img className={`wf-event-art ${event.title === "Robotic Innovation Challenge" ? "wf-robotics-art" : event.title === "Rangmanch 2027" ? "wf-rangmanch-art" : event.title === "One Nation One Election" ? "wf-one-nation-art" : ""}`} src={artwork} alt={`${event.title} artwork`} /> : <span className="wf-detail-planet"/>}</section>
     <div className="wf-detail-layout"><section className="wf-detail-main">
       <div className="wf-detail-meta"><div><span>CATEGORY</span><b>{event.category}</b></div><div><span>DATE · TIME · VENUE</span><b>{schedule}</b></div><div><span>REGISTRATION FEE</span><b>{fees}</b></div></div>
       <h2>Event information</h2>
