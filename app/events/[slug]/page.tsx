@@ -10,7 +10,7 @@ const eventArtwork: Record<string, string> = {
   "Data Tycoon (Business Analytics & Data Visualization)": "/images/event-artwork/data-tycoon.png",
   "Robotic Innovation Challenge": "/images/event-artwork/robotic-innovation.png",
   "Bug Hunt & Code Auditor": "/images/event-artwork/bug-hunt-code-auditor.svg",
-  "Art of Expression Workshop with Exhibition-cum-Sale": "/images/event-artwork/art-of-expression.svg",
+  "Workshop on Innovative Techniques of Arts: Clay Art Competition (“Art of Expression Workshop” with Exhibition-cum-Sale)": "/images/event-artwork/art-of-expression.svg",
   "Capture the Flag (Cyber Security & Blockchain)": "/images/event-artwork/capture-the-flag.svg",
   "E-Sports Tournament": "/images/event-artwork/e-sports-tournament.svg",
   "Global Mathematics Challenge": "/images/event-artwork/global-mathematics-challenge.svg",
